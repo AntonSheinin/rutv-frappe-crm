@@ -1,0 +1,11 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-task-due-year-r57
+COPY --chown=frappe:root app/record_search.py apps/rutv_crm_pipeline/rutv_crm_pipeline/record_search.py
+COPY --chown=frappe:root ui/recordSearchCommands.js apps/crm/frontend/src/components/CommandPalette/useCRMCommands.js
+COPY --chown=frappe:root record_search_ui.py zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/record_search_ui.py \
+    && (cd apps/crm/frontend && yarn test:run tests/unit/recentRecords.test.js tests/unit/commandPalette.test.js) \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && rm -rf /tmp/prior-crm-assets /tmp/record_search_ui.py /tmp/zadarma_shell.py

@@ -1,0 +1,3 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-pwa-white-splash-r57
+COPY --chown=frappe:root pwa_android_nav_ui.py /tmp/
+RUN env/bin/python /tmp/pwa_android_nav_ui.py && rm /tmp/pwa_android_nav_ui.py

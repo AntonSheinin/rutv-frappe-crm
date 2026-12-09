@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-r54
+COPY --chown=frappe:root app/customer_fields.py apps/rutv_crm_pipeline/rutv_crm_pipeline/customer_fields.py

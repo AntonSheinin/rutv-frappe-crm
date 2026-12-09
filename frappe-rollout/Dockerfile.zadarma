@@ -1,0 +1,7 @@
+ARG BASE_IMAGE=rutv/frappe-crm-pipelines:16.5.0-r57
+FROM ${BASE_IMAGE}
+COPY --chown=frappe:root app/zadarma.py app/zadarma_protocol.py app/zadarma_setup.py apps/rutv_crm_pipeline/rutv_crm_pipeline/
+COPY --chown=frappe:root ui/zadarma.js apps/crm/crm/public/rutv-zadarma-v4.js
+COPY --chown=frappe:root zadarma_shell.py /tmp/rutv-zadarma-shell.py
+RUN env/bin/python /tmp/rutv-zadarma-shell.py \
+    && env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/zadarma*.py

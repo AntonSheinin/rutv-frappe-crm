@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-lead-import-details-r57
+COPY --chown=frappe:root hooks.py lead_views.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

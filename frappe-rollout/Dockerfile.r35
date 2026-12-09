@@ -1,0 +1,10 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-r34
+COPY --chown=frappe:root app/ apps/rutv_crm_pipeline/rutv_crm_pipeline/
+COPY --chown=frappe:root ui/CardVault.vue apps/crm/frontend/src/components/CardVault.vue
+COPY --chown=frappe:root card_ui.py /tmp/rutv-card-ui.py
+RUN env/bin/python /tmp/rutv-card-ui.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-card-ui.py

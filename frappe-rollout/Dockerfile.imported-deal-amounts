@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-expired-card-vault-r57
+COPY --chown=frappe:root bitrix_import.py customer_fields.py layouts.py legacy_deals.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

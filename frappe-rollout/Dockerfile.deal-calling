@@ -1,0 +1,4 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-contact-additional-address-r57
+COPY --chown=frappe:root zadarma_shell.py /tmp/rutv-zadarma-shell.py
+RUN env/bin/python /tmp/rutv-zadarma-shell.py \
+    && rm /tmp/rutv-zadarma-shell.py

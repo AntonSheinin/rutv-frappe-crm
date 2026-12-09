@@ -1,0 +1,10 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-bitrix-import-r57
+COPY --chown=frappe:root date_display_ui.py /tmp/rutv-date-display.py
+RUN env/bin/python /tmp/rutv-date-display.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && yarn vitest run tests/unit/task.test.js \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-date-display.py
+COPY --chown=frappe:root layouts.py bitrix_import.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

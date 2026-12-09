@@ -1,0 +1,17 @@
+﻿# Keep the intended build inputs explicit.
+**
+!Dockerfile
+!frappe-rollout/
+!frappe-rollout/app/
+!frappe-rollout/app/**
+!frappe-rollout/ui/
+!frappe-rollout/ui/**
+*.pem
+*.key
+*.p12
+**/__pycache__
+**/*.pyc
+**/.env*
+**/site_config.json
+**/common_site_config.json
+**/bitrix_import.py

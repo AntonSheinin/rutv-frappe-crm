@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-r35
+COPY --chown=frappe:root app/ apps/rutv_crm_pipeline/rutv_crm_pipeline/

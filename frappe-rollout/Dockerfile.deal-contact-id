@@ -1,0 +1,10 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-deal-calling-r57
+COPY --chown=frappe:root app/address_links.py apps/rutv_crm_pipeline/rutv_crm_pipeline/
+COPY --chown=frappe:root deal_contact_id_ui.py zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/deal_contact_id_ui.py \
+    && env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/address_links.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && rm -rf /tmp/prior-crm-assets /tmp/deal_contact_id_ui.py /tmp/zadarma_shell.py

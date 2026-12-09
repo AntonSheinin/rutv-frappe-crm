@@ -1,0 +1,10 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-lead-channels-r57
+COPY --chown=frappe:root leadStatusFilter.js callableNumber.js apps/crm/frontend/src/utils/
+COPY --chown=frappe:root converted_call_links_ui.py /tmp/rutv-converted-calls.py
+RUN env/bin/python /tmp/rutv-converted-calls.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-converted-calls.py
+COPY --chown=frappe:root address_links.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

@@ -1,0 +1,9 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-address-edit-v2-r57
+COPY --chown=frappe:root ui/StatusMenuItem.vue apps/crm/frontend/src/components/StatusMenuItem.vue
+COPY --chown=frappe:root status_menu_ui.py zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/status_menu_ui.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && rm -rf /tmp/prior-crm-assets /tmp/status_menu_ui.py /tmp/zadarma_shell.py

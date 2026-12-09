@@ -1,0 +1,4 @@
+ARG BASE_IMAGE=rutv/frappe-crm-pipelines:16.5.0-contact-deal-preferences-r57
+FROM ${BASE_IMAGE}
+COPY --chown=frappe:root app/payment_control.py app/hooks.py apps/rutv_crm_pipeline/rutv_crm_pipeline/
+RUN env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/payment_control.py

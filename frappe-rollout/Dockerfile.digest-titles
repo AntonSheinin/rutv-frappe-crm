@@ -1,0 +1,6 @@
+ARG BASE_IMAGE=rutv/frappe-crm-pipelines:16.5.0-lead-panel-r57
+FROM ${BASE_IMAGE}
+COPY --chown=frappe:root digest_titles.py /tmp/rutv-digest-titles.py
+RUN env/bin/python /tmp/rutv-digest-titles.py \
+    && env/bin/python -m py_compile apps/crm/crm/api/digest.py \
+    && rm /tmp/rutv-digest-titles.py

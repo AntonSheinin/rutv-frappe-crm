@@ -1,0 +1,5 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-pwa-payments-logo-r57
+COPY --chown=frappe:root branding/ apps/crm/crm/public/rutv-brand/
+COPY --chown=frappe:root ui/pwa-chrome-colors.js apps/crm/crm/public/rutv-brand/
+COPY --chown=frappe:root pwa_white_splash_ui.py /tmp/
+RUN env/bin/python /tmp/pwa_white_splash_ui.py && rm /tmp/pwa_white_splash_ui.py

@@ -1,0 +1,7 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-zadarma-mobile-audio-v2-r57
+COPY --chown=frappe:root ui/zadarma.js apps/crm/crm/public/rutv-zadarma-v4.js
+COPY --chown=frappe:root app/zadarma.py apps/rutv_crm_pipeline/rutv_crm_pipeline/zadarma.py
+COPY --chown=frappe:root zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/zadarma_shell.py \
+    && env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/zadarma.py \
+    && rm /tmp/zadarma_shell.py

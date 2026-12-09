@@ -1,0 +1,4 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-rutv-crm-pwa-r57
+COPY --chown=frappe:root ui/pwa-chrome-colors.js apps/crm/crm/public/rutv-brand/
+COPY --chown=frappe:root pwa_dark_launch_ui.py /tmp/
+RUN env/bin/python /tmp/pwa_dark_launch_ui.py && rm /tmp/pwa_dark_launch_ui.py

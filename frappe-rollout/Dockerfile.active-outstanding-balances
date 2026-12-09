@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-outstanding-balances-r57
+COPY --chown=frappe:root outstanding_balances.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

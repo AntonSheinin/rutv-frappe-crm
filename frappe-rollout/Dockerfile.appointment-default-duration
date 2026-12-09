@@ -1,0 +1,8 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-appointment-duration-dropdown-r57
+COPY --chown=frappe:root appointment_default_duration_ui.py /tmp/rutv-appointment-default-duration.py
+RUN env/bin/python /tmp/rutv-appointment-default-duration.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-appointment-default-duration.py

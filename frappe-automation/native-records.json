@@ -1,0 +1,482 @@
+{
+  "cutover": "2026-11-29 18:43:17",
+  "agreement_records": [
+    {
+      "doctype": "DocType",
+      "name": "RuTV Agreement",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "autoname": "RUTV-.#####",
+      "track_changes": 1,
+      "fields": [
+        {
+          "fieldname": "deal",
+          "label": "Deal",
+          "fieldtype": "Link",
+          "options": "CRM Deal",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "issue_stage",
+          "label": "Issued At Stage",
+          "fieldtype": "Data",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "contact",
+          "label": "Primary Contact",
+          "fieldtype": "Link",
+          "options": "Contact",
+          "reqd": 1
+        },
+        {
+          "fieldname": "first_name",
+          "label": "First Name",
+          "fieldtype": "Data"
+        },
+        {
+          "fieldname": "last_name",
+          "label": "Last Name",
+          "fieldtype": "Data",
+          "reqd": 1
+        },
+        {
+          "fieldname": "pdf_contact",
+          "label": "PDF Contact Name",
+          "fieldtype": "Data",
+          "reqd": 1,
+          "read_only": 1
+        },
+        {
+          "fieldname": "issue_key",
+          "label": "Issue Key",
+          "fieldtype": "Data",
+          "reqd": 1,
+          "unique": 1,
+          "read_only": 1,
+          "no_copy": 1
+        }
+      ],
+      "permissions": [
+        {
+          "role": "System Manager",
+          "read": 1
+        },
+        {
+          "role": "Sales Manager",
+          "read": 1
+        },
+        {
+          "role": "Sales User",
+          "read": 1
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_inclusive_end",
+      "label": "Inclusive Subscription End",
+      "fieldtype": "Date",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_business_close",
+      "label": "Business Close Date",
+      "fieldtype": "Date",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_renewal_source",
+      "label": "Renewal Source",
+      "fieldtype": "Link",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "CRM Deal",
+      "unique": 1,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_callback",
+      "label": "Renewal Callback Task",
+      "fieldtype": "Link",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "CRM Task",
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_callback_owner",
+      "label": "Renewal Callback Owner",
+      "fieldtype": "Link",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "User"
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_renewal_owner",
+      "label": "In-Person Renewal Owner",
+      "fieldtype": "Link",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "User"
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_latest_agreement",
+      "label": "Latest Agreement",
+      "fieldtype": "Link",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "RuTV Agreement",
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_agreement_pdf",
+      "label": "Agreement PDF",
+      "fieldtype": "Data",
+      "insert_after": "custom_deal_type",
+      "no_copy": 1,
+      "options": "URL",
+      "length": 255,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Product",
+      "fieldname": "custom_rutv_subscription_months",
+      "label": "Subscription Term (Months)",
+      "fieldtype": "Int",
+      "insert_after": "product_name",
+      "non_negative": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Task",
+      "fieldname": "custom_rutv_task_key",
+      "label": "RuTV Automation Task Key",
+      "fieldtype": "Data",
+      "insert_after": "title",
+      "unique": 1,
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Task",
+      "fieldname": "custom_rutv_callback_end",
+      "label": "Renewal Callback Subscription End",
+      "fieldtype": "Date",
+      "insert_after": "custom_rutv_task_key",
+      "hidden": 1,
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Lead",
+      "fieldname": "custom_rutv_phone_keys",
+      "label": "Normalized Phone Keys",
+      "fieldtype": "Small Text",
+      "insert_after": "mobile_no",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "Contact",
+      "fieldname": "custom_rutv_phone_keys",
+      "label": "Normalized Phone Keys",
+      "fieldtype": "Small Text",
+      "insert_after": "phone_nos",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Lead",
+      "fieldname": "custom_rutv_matched_contact",
+      "label": "Matched Contact",
+      "fieldtype": "Link",
+      "insert_after": "custom_rutv_phone_keys",
+      "options": "Contact",
+      "no_copy": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Lead",
+      "fieldname": "custom_rutv_matched_lead",
+      "label": "Matched Lead",
+      "fieldtype": "Link",
+      "insert_after": "custom_rutv_matched_contact",
+      "options": "CRM Lead",
+      "no_copy": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Lead",
+      "fieldname": "custom_rutv_phone_match_state",
+      "label": "Phone Match Status",
+      "fieldtype": "Data",
+      "insert_after": "custom_rutv_matched_lead",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "doctype": "Custom Field",
+      "dt": "CRM Lead",
+      "fieldname": "custom_rutv_owner_notified",
+      "label": "New Lead Owner Notified",
+      "fieldtype": "Check",
+      "insert_after": "lead_owner",
+      "read_only": 1,
+      "no_copy": 1,
+      "default": "0"
+    }
+  ],
+  "flows": [
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Trial result",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Triggering User",
+      "stop_on_error": 1,
+      "condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"On Trial\" and doc.custom_sales_pipeline == \"Phone Sales\"",
+      "actions": [
+        {
+          "step_key": "create_task",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Task\",\"values\":{\"title\":\"Trial result\",\"status\":\"Todo\",\"priority\":\"Medium\",\"reference_doctype\":\"CRM Deal\",\"reference_docname\":\"{{ doc.name }}\",\"assigned_to\":\"{{ doc.deal_owner or doc.owner or frappe.session.user }}\",\"start_date\":\"{{ frappe.utils.nowdate() }}\",\"due_date\":\"{{ frappe.utils.add_days(frappe.utils.nowdate(), 5) }} 17:00:00\",\"custom_rutv_task_key\":\"{{ doc.name }}:trial-result\"}}",
+          "related_condition": "{\"source\":\"trigger\",\"relationship\":\"tasks\",\"type\":\"RelatedNotExists\",\"filters\":[[\"custom_rutv_task_key\",\"=\",\"{{ trigger.name }}:trial-result\"]]}",
+          "step_condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"On Trial\" and doc.custom_sales_pipeline == \"Phone Sales\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "On Trial"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Disconnect trial",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Triggering User",
+      "stop_on_error": 1,
+      "condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"No Deal Reached\" and doc.custom_sales_pipeline == \"Phone Sales\"",
+      "actions": [
+        {
+          "step_key": "create_task",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Task\",\"values\":{\"title\":\"Disconnect trial\",\"status\":\"Todo\",\"priority\":\"Medium\",\"reference_doctype\":\"CRM Deal\",\"reference_docname\":\"{{ doc.name }}\",\"assigned_to\":\"{{ doc.deal_owner or doc.owner or frappe.session.user }}\",\"start_date\":\"{{ frappe.utils.nowdate() }}\",\"due_date\":\"{{ frappe.utils.add_days(frappe.utils.nowdate(), 1) }} 17:00:00\",\"custom_rutv_task_key\":\"{{ doc.name }}:disconnect-trial\"}}",
+          "related_condition": "{\"source\":\"trigger\",\"relationship\":\"tasks\",\"type\":\"RelatedNotExists\",\"filters\":[[\"custom_rutv_task_key\",\"=\",\"{{ trigger.name }}:disconnect-trial\"]]}",
+          "step_condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"No Deal Reached\" and doc.custom_sales_pipeline == \"Phone Sales\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "No Deal Reached"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Disconnect canceled service",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Triggering User",
+      "stop_on_error": 1,
+      "condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Deal Canceled\"",
+      "actions": [
+        {
+          "step_key": "create_task",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Task\",\"values\":{\"title\":\"Disconnect canceled service\",\"status\":\"Todo\",\"priority\":\"Medium\",\"reference_doctype\":\"CRM Deal\",\"reference_docname\":\"{{ doc.name }}\",\"assigned_to\":\"{{ doc.deal_owner or doc.owner or frappe.session.user }}\",\"start_date\":\"{{ frappe.utils.nowdate() }}\",\"due_date\":\"{{ frappe.utils.add_days(frappe.utils.nowdate(), 1) }} 17:00:00\",\"custom_rutv_task_key\":\"{{ doc.name }}:disconnect-cancel\"}}",
+          "related_condition": "{\"source\":\"trigger\",\"relationship\":\"tasks\",\"type\":\"RelatedNotExists\",\"filters\":[[\"custom_rutv_task_key\",\"=\",\"{{ trigger.name }}:disconnect-cancel\"]]}",
+          "step_condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Deal Canceled\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "Deal Canceled"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Disconnect ended service",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Triggering User",
+      "stop_on_error": 1,
+      "condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Deal Ended\"",
+      "actions": [
+        {
+          "step_key": "create_task",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Task\",\"values\":{\"title\":\"Disconnect ended service\",\"status\":\"Todo\",\"priority\":\"Medium\",\"reference_doctype\":\"CRM Deal\",\"reference_docname\":\"{{ doc.name }}\",\"assigned_to\":\"{{ doc.deal_owner or doc.owner or frappe.session.user }}\",\"start_date\":\"{{ frappe.utils.nowdate() }}\",\"due_date\":\"{{ frappe.utils.add_days(frappe.utils.nowdate(), 1) }} 17:00:00\",\"custom_rutv_task_key\":\"{{ doc.name }}:disconnect-end\"}}",
+          "related_condition": "{\"source\":\"trigger\",\"relationship\":\"tasks\",\"type\":\"RelatedNotExists\",\"filters\":[[\"custom_rutv_task_key\",\"=\",\"{{ trigger.name }}:disconnect-end\"]]}",
+          "step_condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Deal Ended\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "Deal Ended"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Follow up on declined trial",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Triggering User",
+      "stop_on_error": 1,
+      "condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Trial Declined\" and doc.custom_sales_pipeline == \"Phone Sales\"",
+      "actions": [
+        {
+          "step_key": "create_task",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Task\",\"values\":{\"title\":\"Call customer about declined trial\",\"status\":\"Todo\",\"priority\":\"Medium\",\"reference_doctype\":\"CRM Deal\",\"reference_docname\":\"{{ doc.name }}\",\"assigned_to\":\"{{ doc.deal_owner or doc.owner or frappe.session.user }}\",\"start_date\":\"{{ frappe.utils.nowdate() }}\",\"due_date\":\"{{ frappe.utils.add_days(frappe.utils.nowdate(), 1) }} 17:00:00\",\"custom_rutv_task_key\":\"{{ doc.name }}:declined-trial\"}}",
+          "related_condition": "{\"source\":\"trigger\",\"relationship\":\"tasks\",\"type\":\"RelatedNotExists\",\"filters\":[[\"custom_rutv_task_key\",\"=\",\"{{ trigger.name }}:declined-trial\"]]}",
+          "step_condition": "((doc.creation and \"%s\" % doc.creation >= \"2026-11-29 18:43:17\") or doc.custom_bitrix_imported) and doc.status == \"Trial Declined\" and doc.custom_sales_pipeline == \"Phone Sales\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "Trial Declined"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Create Payment Control at finalization",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Automation User",
+      "stop_on_error": 1,
+      "condition": "doc.status == \"Deal Finalized\"",
+      "actions": [
+        {
+          "step_key": "create_payment_control",
+          "step_type": "Action",
+          "action_type": "RuTVCreatePaymentControl",
+          "params": "{}",
+          "step_condition": "doc.status == \"Deal Finalized\""
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "Deal Finalized"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Update Payment Control after payment plan changes",
+      "document_type": "CRM Deal",
+      "trigger_type": "Doc Updated",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Automation User",
+      "stop_on_error": 1,
+      "condition": "doc.status == \"Deal Finalized\" and not (doc.has_value_changed(\"status\")) and (doc.has_value_changed(\"custom_credit_card_payment\") or doc.has_value_changed(\"custom_credit_card_installment_amount\") or doc.has_value_changed(\"custom_credit_card_installment_count\") or doc.has_value_changed(\"custom_recurring_card_payment\") or doc.has_value_changed(\"custom_recurring_card_payment_amount\") or doc.has_value_changed(\"custom_recurring_card_payment_count\") or doc.has_value_changed(\"custom_paypal_payment\") or doc.has_value_changed(\"custom_paypal_payment_amount\") or doc.has_value_changed(\"custom_paypal_payment_count\") or doc.has_value_changed(\"custom_cash_payment\") or doc.has_value_changed(\"custom_cash_installment_amount\") or doc.has_value_changed(\"custom_cash_installment_count\"))",
+      "actions": [
+        {
+          "step_key": "update_payment_control",
+          "step_type": "Action",
+          "action_type": "RuTVCreatePaymentControl",
+          "params": "{\"update_existing_only\":true}"
+        }
+      ]
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Create renewal callback at finalization",
+      "document_type": "CRM Deal",
+      "trigger_type": "Field Value Changed",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Automation User",
+      "stop_on_error": 1,
+      "condition": "doc.status == \"Deal Finalized\" and doc.custom_rutv_inclusive_end",
+      "actions": [
+        {
+          "step_key": "create_callback",
+          "step_type": "Action",
+          "action_type": "RuTVSyncRenewalCallback",
+          "params": "{\"from_finalization\":true}",
+          "step_condition": "doc.status == \"Deal Finalized\" and doc.custom_rutv_inclusive_end"
+        }
+      ],
+      "trigger_field": "status",
+      "to_value": "Deal Finalized"
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Sync renewal callback",
+      "document_type": "CRM Deal",
+      "trigger_type": "Doc Updated",
+      "enabled": 0,
+      "revalidate_on_run": 0,
+      "run_as": "Automation User",
+      "stop_on_error": 1,
+      "condition": "doc.custom_rutv_callback and (doc.has_value_changed(\"status\") or doc.has_value_changed(\"custom_rutv_inclusive_end\") or doc.has_value_changed(\"custom_rutv_callback_owner\") or doc.has_value_changed(\"deal_owner\"))",
+      "actions": [
+        {
+          "step_key": "sync_callback",
+          "step_type": "Action",
+          "action_type": "RuTVSyncRenewalCallback",
+          "params": "{}"
+        }
+      ]
+    },
+    {
+      "doctype": "Automation Flow",
+      "title": "RuTV | Notify new Lead Owner",
+      "document_type": "CRM Lead",
+      "trigger_type": "Doc Created",
+      "enabled": 0,
+      "revalidate_on_run": 1,
+      "run_as": "Automation User",
+      "stop_on_error": 1,
+      "condition": "doc.lead_owner and not doc.custom_rutv_owner_notified",
+      "actions": [
+        {
+          "step_key": "notify_lead_owner",
+          "step_type": "Action",
+          "action_type": "CreateDocument",
+          "params": "{\"doctype\":\"CRM Notification\",\"values\":{\"from_user\":\"{{ context.queue_row.triggered_by or doc.owner }}\",\"to_user\":\"{{ doc.lead_owner }}\",\"type\":\"Automation\",\"notification_text\":\"New Lead assigned to you\",\"reference_doctype\":\"{{ doc.doctype }}\",\"reference_name\":\"{{ doc.name }}\",\"notification_type_doctype\":\"{{ doc.doctype }}\",\"notification_type_doc\":\"{{ doc.name }}\"}}"
+        },
+        {
+          "step_key": "record_notification",
+          "step_type": "Action",
+          "action_type": "SetFieldValue",
+          "params": "{\"values\":{\"custom_rutv_owner_notified\":1}}"
+        }
+      ]
+    }
+  ]
+}

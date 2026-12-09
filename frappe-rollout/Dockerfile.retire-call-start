@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-task-default-r57
+COPY --chown=frappe:root bitrix_import.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

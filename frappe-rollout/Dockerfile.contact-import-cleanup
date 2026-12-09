@@ -1,0 +1,9 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-appointment-default-duration-r57
+COPY --chown=frappe:root contact_import_cleanup_ui.py /tmp/rutv-contact-import-cleanup.py
+RUN env/bin/python /tmp/rutv-contact-import-cleanup.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-contact-import-cleanup.py
+COPY --chown=frappe:root layouts.py deals.py bitrix_import.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

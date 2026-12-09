@@ -1,0 +1,9 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-payment-date-r57
+COPY --chown=frappe:root deal_contacts_sidebar_ui.py /tmp/rutv-deal-contacts.py
+RUN env/bin/python /tmp/rutv-deal-contacts.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && cd apps/crm/frontend \
+    && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build \
+    && cp -an /tmp/prior-crm-assets/. ../crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-deal-contacts.py
+COPY --chown=frappe:root layouts.py address_links.py apps/rutv_crm_pipeline/rutv_crm_pipeline/

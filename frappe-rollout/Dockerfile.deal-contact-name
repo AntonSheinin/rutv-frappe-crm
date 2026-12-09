@@ -1,0 +1,8 @@
+ARG BASE_IMAGE=rutv/frappe-crm-pipelines:16.5.0-payment-control-sync-r57
+FROM ${BASE_IMAGE}
+COPY --chown=frappe:root deal_contact_name_ui.py /tmp/rutv-deal-contact-name-ui.py
+RUN env/bin/python /tmp/rutv-deal-contact-name-ui.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && rm -rf /tmp/prior-crm-assets /tmp/rutv-deal-contact-name-ui.py

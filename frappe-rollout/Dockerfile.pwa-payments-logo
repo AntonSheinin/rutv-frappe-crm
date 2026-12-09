@@ -1,0 +1,4 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-pwa-dark-launch-r57
+COPY --chown=frappe:root branding/ apps/crm/crm/public/rutv-brand/
+COPY --chown=frappe:root pwa_payments_logo_ui.py /tmp/
+RUN env/bin/python /tmp/pwa_payments_logo_ui.py && rm /tmp/pwa_payments_logo_ui.py

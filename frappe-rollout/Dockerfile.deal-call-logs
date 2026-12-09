@@ -1,0 +1,12 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-deal-notes-r57
+COPY --chown=frappe:root app/zadarma.py apps/rutv_crm_pipeline/rutv_crm_pipeline/zadarma.py
+COPY --chown=frappe:root ui/zadarma.js apps/crm/crm/public/rutv-zadarma-v4.js
+COPY --chown=frappe:root deal_call_logs_ui.py zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/deal_call_logs_ui.py \
+    && env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/zadarma.py \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && rm -rf /tmp/prior-crm-assets /tmp/deal_call_logs_ui.py /tmp/zadarma_shell.py

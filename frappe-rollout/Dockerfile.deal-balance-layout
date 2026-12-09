@@ -1,0 +1,3 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-deal-call-logs-r57
+COPY --chown=frappe:root app/layouts.py apps/rutv_crm_pipeline/rutv_crm_pipeline/
+RUN env/bin/python -m py_compile apps/rutv_crm_pipeline/rutv_crm_pipeline/layouts.py

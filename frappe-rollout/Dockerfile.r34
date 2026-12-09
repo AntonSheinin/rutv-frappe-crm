@@ -1,0 +1,2 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-r33
+COPY --chown=frappe:root app/agreement_files/agreement.html apps/rutv_crm_pipeline/rutv_crm_pipeline/agreement_files/agreement.html

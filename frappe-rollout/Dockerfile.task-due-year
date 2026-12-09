@@ -1,0 +1,9 @@
+FROM rutv/frappe-crm-pipelines:16.5.0-status-selection-r57
+COPY --chown=frappe:root task_due_year_ui.py zadarma_shell.py /tmp/
+RUN env/bin/python /tmp/task_due_year_ui.py \
+    && (cd apps/crm/frontend && yarn test:run tests/unit/task.test.js) \
+    && cp -a apps/crm/crm/public/frontend/assets /tmp/prior-crm-assets \
+    && (cd apps/crm/frontend && RAYON_NUM_THREADS=2 NODE_OPTIONS=--max-old-space-size=2048 nice -n 10 yarn build) \
+    && cp -an /tmp/prior-crm-assets/. apps/crm/crm/public/frontend/assets/ \
+    && env/bin/python /tmp/zadarma_shell.py \
+    && rm -rf /tmp/prior-crm-assets /tmp/task_due_year_ui.py /tmp/zadarma_shell.py
