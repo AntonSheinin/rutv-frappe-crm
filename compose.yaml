@@ -1,0 +1,67 @@
+﻿name: ${RUTV_PROJECT:?Set the approved Compose project name}
+
+x-crm: &crm
+  image: ${RUTV_CRM_IMAGE:?Set the reviewed CRM image reference}
+  working_dir: /home/frappe/frappe-bench
+  restart: unless-stopped
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+  networks:
+    - crm
+
+services:
+  backend:
+    <<: *crm
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - type: bind
+        source: ${RUTV_VAULT_KEY_DIR:?Set the existing vault key directory}
+        target: /run/rutv-card-vault
+        read_only: true
+        bind:
+          create_host_path: false
+
+  frontend:
+    <<: *crm
+    command: [nginx-entrypoint.sh]
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: ${RUTV_SITE:?Set the existing Frappe site}
+    ports:
+      - "127.0.0.1:${RUTV_HTTP_PORT:-8185}:8080"
+    depends_on:
+      - backend
+      - websocket
+
+  websocket:
+    <<: *crm
+    command: [node, /home/frappe/frappe-bench/apps/frappe/socketio.js]
+
+  queue-short:
+    <<: *crm
+    command: [bench, worker, --queue, "short,default"]
+
+  queue-long:
+    <<: *crm
+    command: [bench, worker, --queue, "long,default,short"]
+
+  scheduler:
+    <<: *crm
+    command: [bench, schedule]
+
+  migrate:
+    <<: *crm
+    profiles: [maintenance]
+    restart: "no"
+    command: [bench, --site, "${RUTV_SITE:?Set the existing Frappe site}", migrate]
+
+volumes:
+  sites:
+    external: true
+    name: ${RUTV_SITES_VOLUME:?Set the existing sites volume}
+
+networks:
+  crm:
+    external: true
+    name: ${RUTV_NETWORK:?Set the existing CRM database and Redis network}
