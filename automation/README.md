@@ -1,6 +1,6 @@
 # RuTV CRM automations
 
-Set `RUTV_AUTOMATION_CUTOVER` to `2026-11-29 18:43:17` and run `node frappe-automation/build.mjs` to regenerate the ten flow definitions. The fixture ships with each flow disabled. The live deployment enables the flows. Trial and disconnection task conditions use Frappe's `creation` timestamp at the configured Asia/Jerusalem cutoff.
+Set `RUTV_AUTOMATION_CUTOVER` to `2026-11-29 18:43:17` and run `node automation/build.mjs` to regenerate the ten flow definitions. The fixture ships with each flow disabled. The live deployment enables the flows. Trial and disconnection task conditions use Frappe's `creation` timestamp at the configured Asia/Jerusalem cutoff.
 
 **RuTV | Create renewal callback at finalization** creates the task when a Deal enters **Deal Finalized**. **RuTV | Sync renewal callback** maintains existing callbacks. The two meeting stages are unavailable for new transitions. **Meeting Did Not Take Place** remains available for historical reporting.
 

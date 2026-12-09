@@ -5,7 +5,7 @@ import vm from 'node:vm'
 import test from 'node:test'
 
 test('the phone retries blocked playback and attaches the receiver track', async () => {
-  const code = readFileSync(new URL('./ui/zadarma.js', import.meta.url), 'utf8')
+  const code = readFileSync(new URL('../../frontend/zadarma.js', import.meta.url), 'utf8')
   const state = { remove() {} }
   let replacement
   const buttons = []

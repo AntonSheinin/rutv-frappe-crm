@@ -25,17 +25,3 @@ for template in map(Path, (
         raise RuntimeError(f"Expected exactly one Zadarma script in {template}")
     if source != original:
         template.write_text(source, encoding="utf-8")
-
-hooks = Path("apps/rutv_crm_pipeline/rutv_crm_pipeline/hooks.py")
-source = hooks.read_text(encoding="utf-8")
-hook = (
-    '\noverride_whitelisted_methods["crm.integrations.api.get_recording_url"] = '
-    '"rutv_crm_pipeline.zadarma.get_recording_url"\n'
-)
-validation = (
-    '\ndoc_events.setdefault("CRM Call Log", {})["before_validate"] = '
-    '"rutv_crm_pipeline.zadarma.allow_unavailable_number"\n'
-)
-updated = source + "".join(line for line in (hook, validation) if line not in source)
-if updated != source:
-    hooks.write_text(updated, encoding="utf-8")
