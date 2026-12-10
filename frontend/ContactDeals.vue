@@ -52,12 +52,17 @@ import { useColumnWidthPreferences, useTableWidthScope } from '@/composables/use
 import { sessionStore } from '@/stores/session'
 import { useSessionStorage, useStorage } from '@vueuse/core'
 import { call, createResource } from 'frappe-ui'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({ contact: { type: String, required: true } })
 const { user } = sessionStore()
 const columns = useStorage(`rutv:contact-deals:columns:${user}`, [])
-const filters = useSessionStorage(`rutv:contact-deals:filters:${user}:${props.contact}`, {})
+const previousFilters = useSessionStorage(
+  `rutv:contact-deals:filters:${user}:${props.contact}`,
+  {},
+  { writeDefaults: false },
+)
+const filters = useStorage(`rutv:contact-deals:filters:${user}`, previousFilters.value)
 const previousOrderBy = useSessionStorage(
   `rutv:contact-deals:sort:${user}:${props.contact}`,
   'modified desc',
@@ -99,16 +104,17 @@ function reload() {
   list.value.reload()
 }
 
-function updateFilters(values) {
-  filters.value = values
+watch([filters, orderBy], () => {
   pageLength.value = pageLengthCount.value
   reload()
+})
+
+function updateFilters(values) {
+  filters.value = values
 }
 
 function updateSort(value) {
   orderBy.value = value || 'modified desc'
-  pageLength.value = pageLengthCount.value
-  reload()
 }
 
 function updateColumns({ columns: selected, isDefault, reset, widthKey, reload: refresh }) {

@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Build and compile RuTV CRM from the pinned upstream image and the selected Git commit. Promote the verified GHCR image by digest.
 - Organized active app code, frontend assets, automation definitions, tests, and site tools separately from historical overlays.
 - Preserved the legacy runtime schema and Lead conversion lookup independently of the completed Bitrix migration.
 - Consolidated the established PWA patch sequence into one intended build recipe. The CRM shell patch uses the Zadarma hooks already defined by the app.

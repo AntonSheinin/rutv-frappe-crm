@@ -4,11 +4,9 @@ export function saveImportedDealStatus(document, status, policy, onSuccess) {
 
   const original = document.originalDoc || {}
   const changes = status === original.status ? {} : { status }
-  if (policy.editable) {
-    for (const field of policy.fields || []) {
-      if (field !== 'status' && JSON.stringify(document.doc[field]) !== JSON.stringify(original[field])) {
-        changes[field] = document.doc[field]
-      }
+  for (const field of policy.fields || []) {
+    if (field !== 'status' && JSON.stringify(document.doc[field]) !== JSON.stringify(original[field])) {
+      changes[field] = document.doc[field]
     }
   }
   if (Object.keys(changes).length) {

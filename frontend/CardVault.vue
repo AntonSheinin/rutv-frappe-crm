@@ -1,8 +1,9 @@
 ﻿<template>
-  <div v-if="summary?.allowed" class="mt-2 flex flex-wrap items-center gap-2 px-2 pb-2 text-sm">
+  <div v-if="summary?.allowed && (!storedOnly || summary.last_four)" class="mt-2 flex flex-wrap items-center gap-2 px-2 pb-2 text-sm">
     <span class="font-medium text-ink-gray-9">{{ __('Card Vault') }}</span>
     <span v-if="summary.last_four" class="text-ink-gray-8">
-      {{ __('Card ending in {0}', [summary.last_four]) }} · {{ __('Expires {0}', [summary.expiry]) }}
+      {{ __('Card ending in {0}', [summary.last_four]) }} · {{ summary.expired
+        ? __('Expired {0}', [summary.expiry]) : __('Expires {0}', [summary.expiry]) }}
     </span>
     <span v-else class="text-ink-gray-7">
       {{ Number(balance) > 0 ? __('No card saved.') : __('No outstanding credit card balance.') }}
@@ -57,6 +58,7 @@ import { call, Dialog } from 'frappe-ui'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({
+  storedOnly: { type: Boolean, default: false },
   deal: { type: String, required: true },
   balance: { type: [String, Number], default: null },
 })

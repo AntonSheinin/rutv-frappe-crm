@@ -1,0 +1,144 @@
+name: Deploy RuTV CRM
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Build and verify an image, or promote a verified build
+        type: choice
+        default: build
+        options: [build, promote]
+      source_branch:
+        description: Branch to build
+        default: main
+        type: string
+      build_run:
+        description: Successful build run ID for a production promotion
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: rutv-crm-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: inputs.operation == 'build' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/${{ inputs.source_branch }}
+          persist-credentials: false
+
+      - name: Run CRM smoke tests
+        run: |
+          node --test tests/node/zadarma_audio.test.mjs
+          node tests/node/test_deal_calling.mjs frontend/zadarma.js frontend/ZadarmaNumber.vue
+
+      - name: Build and publish to GHCR
+        id: image
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="sha-${revision}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          build_context=$(mktemp -d "$RUNNER_TEMP/crm-source.XXXXXX")
+          git archive "$revision" | tar -x -C "$build_context"
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          unset GHCR_TOKEN
+          docker buildx build --platform linux/amd64 --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$revision" \
+            --tag "$image:$tag" --metadata-file "$RUNNER_TEMP/build-metadata.json" "$build_context"
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/build-metadata.json")
+          printf 'image=%s@%s\nrevision=%s\n' "$image" "$digest" "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the published digest on an isolated site
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker run --rm --network none \
+            --mount "type=bind,source=$PWD/tests/crm-frontend,target=/rutv-tests,readonly" \
+            --entrypoint /bin/bash "$IMAGE" -c '
+              set -e
+              cd apps/crm/frontend
+              mkdir -p tests/unit
+              cp /rutv-tests/*.test.js tests/unit/
+              yarn --offline test:run tests/unit/{columnWidths,sharedListPreferences,status_menu,record_search_commands}.test.js
+            '
+          bash deploy/smoke_image.sh "$IMAGE"
+
+      - name: Record the verified image
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REVISION: ${{ steps.image.outputs.revision }}
+        run: |
+          jq -n --arg image "$IMAGE" --arg revision "$REVISION" '{image: $image, revision: $revision}' > "$RUNNER_TEMP/verified-image.json"
+          printf 'Verified `%s` from `%s`. Use build run `%s` for promotion.\n' "$IMAGE" "$REVISION" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attach the verified release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verified-image-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-image.json
+          if-no-files-found: error
+
+  deploy:
+    if: inputs.operation == 'promote' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    steps:
+      - name: Check out deployment script from the workflow revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Migrate and deploy production
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+          SSH_HOST: ${{ vars.RUTV_DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.RUTV_DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.RUTV_DEPLOY_KNOWN_HOSTS }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Set RUTV_DEPLOY_HOST in the production environment}"
+          : "${SSH_KEY:?Set the RUTV_DEPLOY_SSH_KEY production secret}"
+          : "${SSH_KNOWN_HOSTS:?Set the RUTV_DEPLOY_KNOWN_HOSTS production secret}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          [[ "$BUILD_RUN" =~ ^[1-9][0-9]*$ ]]
+          run=$(GH_TOKEN="$GHCR_TOKEN" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN")
+          jq -e '.path == ".github/workflows/deploy.yml" and .event == "workflow_dispatch" and .conclusion == "success"' <<< "$run" >/dev/null
+          run_number=$(jq -er '.run_number' <<< "$run")
+          run_attempt=$(jq -er '.run_attempt' <<< "$run")
+          GH_TOKEN="$GHCR_TOKEN" gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" \
+            --name "verified-image-$run_attempt" --dir "$ssh_dir"
+          IMAGE=$(jq -er '.image' "$ssh_dir/verified-image.json")
+          REVISION=$(jq -er '.revision' "$ssh_dir/verified-image.json")
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset SSH_KEY SSH_KNOWN_HOSTS
+          printf -v remote_command 'bash -c %q -- %q %q %q %q %q' \
+            "$(<deploy/production.sh)" "$IMAGE" "$REVISION" "$run_number" "$run_attempt" "$GITHUB_ACTOR"
+          printf '%s\n' "$GHCR_TOKEN" |
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -- "anton@$SSH_HOST" \
+              "$remote_command"
+          printf 'Deployed `%s` from commit `%s`.\n' "$IMAGE" "$REVISION" >> "$GITHUB_STEP_SUMMARY"

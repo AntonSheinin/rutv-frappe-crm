@@ -1,0 +1,1201 @@
+{
+  "doctypes": [
+    {
+      "name": "RuTV Customer Appointment",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "istable": 1,
+      "fields": [
+        {
+          "fieldname": "starts_at",
+          "label": "Start Date and Time",
+          "fieldtype": "Datetime",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "appointment_duration",
+          "label": "Duration",
+          "fieldtype": "Duration",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "service",
+          "label": "Service",
+          "fieldtype": "Select",
+          "options": "\nInstallation\nRepair\nDemonstration\nPayment Collection",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "staff_member",
+          "label": "Staff Member",
+          "fieldtype": "Link",
+          "options": "User",
+          "in_list_view": 1
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "RuTV Deal Appointment",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "istable": 1,
+      "fields": [
+        {
+          "fieldname": "starts_at",
+          "label": "Start Date and Time",
+          "fieldtype": "Datetime",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "appointment_duration",
+          "label": "Duration",
+          "fieldtype": "Duration",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "service",
+          "label": "Service",
+          "fieldtype": "Select",
+          "options": "\nInstallation\nRepair\nDemonstration\nPayment Collection",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "staff_member",
+          "label": "Staff Member",
+          "fieldtype": "Link",
+          "options": "User",
+          "in_list_view": 1
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "RuTV Payment Entry",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "istable": 1,
+      "fields": [
+        {
+          "fieldname": "amount",
+          "label": "Amount",
+          "fieldtype": "Currency",
+          "options": "CRM Deal:parent:currency",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "payment_date",
+          "label": "Payment Date",
+          "fieldtype": "Date",
+          "default": "Today",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "payment_type",
+          "label": "Payment Type",
+          "fieldtype": "Select",
+          "options": "\nCredit Card\nRecurring Card\nPayPal\nCash",
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "paid_to",
+          "label": "Paid To",
+          "fieldtype": "Select",
+          "options": "\nEpica Media Group\nMedia Market\nDimlaz\nGetter\nUpay\nCentral Installations (התקנות המרכז)\nOther",
+          "in_list_view": 1
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "RuTV Payment Recipient Entry",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "istable": 1,
+      "fields": [
+        {
+          "fieldname": "recipient",
+          "label": "Recipient",
+          "fieldtype": "Select",
+          "options": "\nEpica Media Group\nMedia Market\nDimlaz\nGetter\nUpay\nCentral Installations (התקנות המרכז)\nOther",
+          "reqd": 1,
+          "in_list_view": 1
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "RuTV Agreement",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "autoname": "RUTV-.#####",
+      "track_changes": 1,
+      "fields": [
+        {
+          "fieldname": "deal",
+          "label": "Deal",
+          "fieldtype": "Link",
+          "options": "CRM Deal",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "issue_stage",
+          "label": "Issued At Stage",
+          "fieldtype": "Data",
+          "reqd": 1,
+          "in_list_view": 1
+        },
+        {
+          "fieldname": "contact",
+          "label": "Primary Contact",
+          "fieldtype": "Link",
+          "options": "Contact",
+          "reqd": 1
+        },
+        {
+          "fieldname": "first_name",
+          "label": "First Name",
+          "fieldtype": "Data"
+        },
+        {
+          "fieldname": "last_name",
+          "label": "Last Name",
+          "fieldtype": "Data",
+          "reqd": 1
+        },
+        {
+          "fieldname": "pdf_contact",
+          "label": "PDF Contact Name",
+          "fieldtype": "Data",
+          "read_only": 1,
+          "reqd": 1
+        },
+        {
+          "fieldname": "issue_key",
+          "label": "Issue Key",
+          "fieldtype": "Data",
+          "read_only": 1,
+          "reqd": 1,
+          "no_copy": 1,
+          "unique": 1
+        }
+      ],
+      "permissions": [
+        {
+          "role": "System Manager",
+          "read": 1,
+          "report": 1,
+          "export": 1,
+          "share": 1,
+          "print": 1,
+          "email": 1
+        },
+        {
+          "role": "Sales Manager",
+          "read": 1,
+          "report": 1,
+          "export": 1,
+          "share": 1,
+          "print": 1,
+          "email": 1
+        },
+        {
+          "role": "Sales User",
+          "read": 1,
+          "report": 1,
+          "export": 1,
+          "share": 1,
+          "print": 1,
+          "email": 1
+        }
+      ]
+    },
+    {
+      "name": "RuTV Bitrix Import Record",
+      "module": "RuTV CRM",
+      "custom": 1,
+      "fields": [
+        {
+          "fieldname": "source_kind",
+          "label": "Source Kind",
+          "fieldtype": "Data",
+          "read_only": 1,
+          "no_copy": 1
+        },
+        {
+          "fieldname": "source_id",
+          "label": "Source ID",
+          "fieldtype": "Data",
+          "read_only": 1,
+          "no_copy": 1
+        },
+        {
+          "fieldname": "target_type",
+          "label": "Frappe Type",
+          "fieldtype": "Link",
+          "options": "DocType",
+          "read_only": 1,
+          "no_copy": 1
+        },
+        {
+          "fieldname": "target_name",
+          "label": "Frappe Record",
+          "fieldtype": "Dynamic Link",
+          "options": "target_type",
+          "read_only": 1,
+          "no_copy": 1
+        },
+        {
+          "fieldname": "batch_owner",
+          "label": "Batch Operator",
+          "fieldtype": "Link",
+          "options": "User",
+          "read_only": 1,
+          "no_copy": 1
+        },
+        {
+          "fieldname": "source_snapshot",
+          "label": "Source Snapshot",
+          "fieldtype": "Long Text",
+          "read_only": 1,
+          "no_copy": 1
+        }
+      ],
+      "permissions": [
+        {
+          "role": "System Manager",
+          "read": 1,
+          "write": 1,
+          "create": 1,
+          "delete": 1,
+          "report": 1,
+          "export": 1,
+          "share": 1,
+          "print": 1,
+          "email": 1
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "dt": "Address",
+      "fieldname": "custom_bitrix_imported",
+      "label": "Imported from Bitrix",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_bitrix_imported",
+      "label": "Imported from Bitrix",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_additional_address",
+      "label": "Additional Address",
+      "fieldtype": "Data",
+      "insert_after": "address"
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_additional_address_link",
+      "label": "Additional Address",
+      "fieldtype": "Link",
+      "options": "Address",
+      "insert_after": "address"
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_customer_appointments",
+      "label": "Appointments",
+      "fieldtype": "Table",
+      "options": "RuTV Customer Appointment",
+      "insert_after": "custom_additional_address"
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_identity_document_number",
+      "label": "Identity Document Number",
+      "fieldtype": "Data",
+      "insert_after": "custom_customer_appointments"
+    },
+    {
+      "dt": "Contact",
+      "fieldname": "custom_related_contact",
+      "label": "Related Contact",
+      "fieldtype": "Link",
+      "options": "Contact",
+      "insert_after": "custom_identity_document_number"
+    },
+    {
+      "dt": "CRM Call Log",
+      "fieldname": "custom_rutv_call_provider",
+      "label": "Call Provider",
+      "fieldtype": "Data",
+      "insert_after": "telephony_medium",
+      "read_only": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "dt": "CRM Call Log",
+      "fieldname": "custom_rutv_pbx_call_id",
+      "label": "PBX Call ID",
+      "fieldtype": "Data",
+      "insert_after": "custom_rutv_call_provider",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Call Log",
+      "fieldname": "custom_rutv_pbx_disposition",
+      "label": "PBX Disposition",
+      "fieldtype": "Data",
+      "insert_after": "custom_rutv_pbx_call_id",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Call Log",
+      "fieldname": "custom_rutv_missed_call",
+      "label": "Confirmed Missed Call",
+      "fieldtype": "Check",
+      "insert_after": "custom_rutv_pbx_disposition",
+      "read_only": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_bitrix_balance_known",
+      "label": "Imported Opening Balance Available",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_bitrix_imported",
+      "label": "Imported from Bitrix",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_bitrix_open_without_end",
+      "label": "Imported Open Deal Without End Date",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_bitrix_opening_balance",
+      "label": "Imported Opening Balance",
+      "fieldtype": "Currency",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_bitrix_opening_received",
+      "label": "Imported Payment Ledger Total",
+      "fieldtype": "Currency",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_sales_pipeline",
+      "label": "Pipeline",
+      "fieldtype": "Select",
+      "options": "\nIn-Person Sales\nPhone Sales",
+      "insert_after": "status",
+      "default": "Phone Sales",
+      "reqd": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_deal_type",
+      "label": "Deal Type",
+      "fieldtype": "Select",
+      "options": "\nNew Sale\nContract Renewal\nAdd-on Sale",
+      "insert_after": "custom_sales_pipeline",
+      "default": "New Sale",
+      "reqd": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_meeting_at",
+      "label": "Meeting Date and Time",
+      "fieldtype": "Datetime",
+      "insert_after": "custom_deal_type"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_date_issue",
+      "label": "Subscription Input Issue",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_deal_type",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_rutv_meeting_event",
+      "label": "Meeting Calendar Event",
+      "fieldtype": "Link",
+      "options": "Event",
+      "insert_after": "custom_deal_type",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_subscription_start_date",
+      "label": "Subscription Start Date",
+      "fieldtype": "Date",
+      "insert_after": "custom_meeting_at"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_contract_number",
+      "label": "Contract Number",
+      "fieldtype": "Data",
+      "insert_after": "custom_subscription_start_date",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_contract_comments",
+      "label": "Agreement Comments",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_contract_number",
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_dealer_commission",
+      "label": "Dealer Commission",
+      "fieldtype": "Int",
+      "insert_after": "custom_contract_number"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_lead_handler_commission",
+      "label": "Lead Handler Commission",
+      "fieldtype": "Int",
+      "insert_after": "custom_dealer_commission"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_deal_commission",
+      "label": "Deal Commission",
+      "fieldtype": "Float",
+      "insert_after": "custom_lead_handler_commission",
+      "precision": "2"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_credit_card_payment",
+      "label": "Credit Card Payment",
+      "fieldtype": "Check",
+      "insert_after": "custom_deal_commission"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_credit_card_installment_count",
+      "label": "Credit Card Installment Count",
+      "fieldtype": "Int",
+      "insert_after": "custom_credit_card_payment",
+      "default": "1",
+      "non_negative": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_credit_card_installment_amount",
+      "label": "Credit Card Installment Amount",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_credit_card_installment_count"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_credit_card_payment_comments",
+      "label": "Credit Card Comments",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_total_credit_card_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_total_credit_card_payments",
+      "label": "Total Credit Card Payments",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_credit_card_installment_amount",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_recurring_card_payment",
+      "label": "Recurring Card Payment",
+      "fieldtype": "Check",
+      "insert_after": "custom_total_credit_card_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_recurring_card_payment_count",
+      "label": "Recurring Card Payment Count",
+      "fieldtype": "Int",
+      "insert_after": "custom_recurring_card_payment",
+      "default": "1",
+      "non_negative": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_recurring_card_payment_amount",
+      "label": "Recurring Card Payment Amount",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_recurring_card_payment_count"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_recurring_card_payment_comments",
+      "label": "Recurring Card Comments",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_total_recurring_card_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_total_recurring_card_payments",
+      "label": "Total Recurring Card Payments",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_recurring_card_payment_amount",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_cash_payment",
+      "label": "Cash Payment",
+      "fieldtype": "Check",
+      "insert_after": "custom_total_recurring_card_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_cash_installment_amount",
+      "label": "Cash Installment Amount",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_cash_payment"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_cash_payment_comments",
+      "label": "Cash Comments",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_total_cash_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_paypal_payment",
+      "label": "PayPal Payment",
+      "fieldtype": "Check",
+      "insert_after": "custom_total_cash_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_paypal_payment_count",
+      "label": "PayPal Payment Count",
+      "fieldtype": "Int",
+      "insert_after": "custom_paypal_payment",
+      "default": "1",
+      "non_negative": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_paypal_payment_amount",
+      "label": "PayPal Payment Amount",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_paypal_payment_count"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_total_paypal_payments",
+      "label": "Total PayPal Payments",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_paypal_payment_amount",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_paypal_payment_comments",
+      "label": "PayPal Comments",
+      "fieldtype": "Small Text",
+      "insert_after": "custom_total_paypal_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_payments",
+      "label": "Payments",
+      "fieldtype": "Table",
+      "options": "RuTV Payment Entry",
+      "insert_after": "custom_total_paypal_payments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_outstanding_balance",
+      "label": "Outstanding Balance",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_payments",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_deal_appointments",
+      "label": "Appointments",
+      "fieldtype": "Table",
+      "options": "RuTV Deal Appointment",
+      "insert_after": "custom_outstanding_balance"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_cash_installment_count",
+      "label": "Cash Installment Count",
+      "fieldtype": "Int",
+      "insert_after": "custom_cash_installment_amount",
+      "default": "1",
+      "non_negative": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_repeat_inquiry",
+      "label": "Repeat Inquiry",
+      "fieldtype": "Check",
+      "insert_after": "custom_deal_appointments"
+    },
+    {
+      "dt": "CRM Deal",
+      "fieldname": "custom_total_cash_payments",
+      "label": "Total Cash Payments",
+      "fieldtype": "Currency",
+      "options": "currency",
+      "insert_after": "custom_cash_installment_count",
+      "read_only": 1
+    },
+    {
+      "dt": "CRM Lead",
+      "fieldname": "custom_bitrix_imported",
+      "label": "Imported from Bitrix",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "CRM Lead",
+      "fieldname": "custom_address",
+      "label": "Address",
+      "fieldtype": "Link",
+      "options": "Address",
+      "insert_after": "status"
+    },
+    {
+      "dt": "CRM Lead",
+      "fieldname": "custom_customer_appointments",
+      "label": "Appointments",
+      "fieldtype": "Table",
+      "options": "RuTV Customer Appointment",
+      "insert_after": "status"
+    },
+    {
+      "dt": "CRM Lead",
+      "fieldname": "custom_repeat_inquiry",
+      "label": "Repeat Inquiry",
+      "fieldtype": "Check",
+      "insert_after": "custom_customer_appointments"
+    },
+    {
+      "dt": "CRM Products",
+      "fieldname": "custom_rutv_subscription_months",
+      "label": "Subscription Months",
+      "fieldtype": "Int",
+      "insert_after": "product_name",
+      "description": "Enter the term when it is not specified by the catalog product or product name.",
+      "non_negative": 1
+    },
+    {
+      "dt": "CRM Task",
+      "fieldname": "custom_bitrix_related_contact",
+      "label": "Related Contact",
+      "fieldtype": "Link",
+      "options": "Contact",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "Event",
+      "fieldname": "custom_rutv_event_key",
+      "label": "RuTV Automation Event Key",
+      "fieldtype": "Data",
+      "insert_after": "subject",
+      "read_only": 1,
+      "no_copy": 1,
+      "unique": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_agreement_delivery_status",
+      "label": "Agreement Delivery Status",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_agreement_email",
+      "label": "Agreement Recipient",
+      "fieldtype": "Data",
+      "options": "Email",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_agreement_email_queue",
+      "label": "Delivery Queue",
+      "fieldtype": "Link",
+      "options": "Email Queue",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_delivery_error",
+      "label": "Delivery Error",
+      "fieldtype": "Small Text",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_pdf_file",
+      "label": "Agreement PDF",
+      "fieldtype": "Link",
+      "options": "File",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "dt": "RuTV Agreement",
+      "fieldname": "custom_agreement_communication",
+      "label": "Deal Email Activity",
+      "fieldtype": "Link",
+      "options": "Communication",
+      "insert_after": "custom_agreement_email_queue",
+      "read_only": 1,
+      "no_copy": 1
+    }
+  ],
+  "property_setters": [
+    {
+      "name": "Contact-main-search_fields",
+      "doc_type": "Contact",
+      "property": "search_fields",
+      "property_type": "Data",
+      "value": "email_id",
+      "doctype_or_field": "DocType"
+    },
+    {
+      "name": "CRM Deal-custom_rutv_inclusive_end-in_standard_filter",
+      "doc_type": "CRM Deal",
+      "field_name": "custom_rutv_inclusive_end",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "1",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Deal-custom_subscription_start_date-in_standard_filter",
+      "doc_type": "CRM Deal",
+      "field_name": "custom_subscription_start_date",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "1",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Deal-deal_value-read_only",
+      "doc_type": "CRM Deal",
+      "field_name": "deal_value",
+      "property": "read_only",
+      "property_type": "Check",
+      "value": "1",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Deal-email-in_standard_filter",
+      "doc_type": "CRM Deal",
+      "field_name": "email",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Deal-organization-in_standard_filter",
+      "doc_type": "CRM Deal",
+      "field_name": "organization",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Deal-probability-in_standard_filter",
+      "doc_type": "CRM Deal",
+      "field_name": "probability",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Lead-organization-in_standard_filter",
+      "doc_type": "CRM Lead",
+      "field_name": "organization",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Products-product_name-fetch_from",
+      "doc_type": "CRM Products",
+      "field_name": "product_name",
+      "property": "fetch_from",
+      "property_type": "Data",
+      "value": "product_code.product_name",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Products-product_name-fetch_if_empty",
+      "doc_type": "CRM Products",
+      "field_name": "product_name",
+      "property": "fetch_if_empty",
+      "property_type": "Check",
+      "value": "1",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Task-assigned_to-in_standard_filter",
+      "doc_type": "CRM Task",
+      "field_name": "assigned_to",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Task-priority-in_standard_filter",
+      "doc_type": "CRM Task",
+      "field_name": "priority",
+      "property": "in_standard_filter",
+      "property_type": "Check",
+      "value": "0",
+      "doctype_or_field": "DocField"
+    },
+    {
+      "name": "CRM Task-status-default",
+      "doc_type": "CRM Task",
+      "field_name": "status",
+      "property": "default",
+      "property_type": "Text",
+      "value": "Todo",
+      "doctype_or_field": "DocField"
+    }
+  ],
+  "deal_statuses": [
+    {
+      "name": "Contract Renewed",
+      "deal_status": "Contract Renewed",
+      "type": "Won",
+      "position": 110,
+      "color": "green",
+      "probability": 100.0
+    },
+    {
+      "name": "Deal Agreed",
+      "deal_status": "Deal Agreed",
+      "type": "Ongoing",
+      "position": 40,
+      "color": "orange",
+      "probability": 0.0
+    },
+    {
+      "name": "Deal Canceled",
+      "deal_status": "Deal Canceled",
+      "type": "Lost",
+      "position": 90,
+      "color": "red",
+      "probability": 0.0
+    },
+    {
+      "name": "Deal Draft",
+      "deal_status": "Deal Draft",
+      "type": "Ongoing",
+      "position": 30,
+      "color": "green",
+      "probability": 0.0
+    },
+    {
+      "name": "Deal Ended",
+      "deal_status": "Deal Ended",
+      "type": "Lost",
+      "position": 100,
+      "color": "gray",
+      "probability": 0.0
+    },
+    {
+      "name": "Deal Finalized",
+      "deal_status": "Deal Finalized",
+      "type": "Won",
+      "position": 60,
+      "color": "green",
+      "probability": 100.0
+    },
+    {
+      "name": "Meeting Did Not Take Place",
+      "deal_status": "Meeting Did Not Take Place",
+      "type": "Lost",
+      "position": 80,
+      "color": "red",
+      "probability": 0.0
+    },
+    {
+      "name": "New",
+      "deal_status": "New",
+      "type": "Open",
+      "position": 0,
+      "color": "blue",
+      "probability": 0.0
+    },
+    {
+      "name": "No Deal Reached",
+      "deal_status": "No Deal Reached",
+      "type": "Lost",
+      "position": 70,
+      "color": "red",
+      "probability": 0.0
+    },
+    {
+      "name": "On Trial",
+      "deal_status": "On Trial",
+      "type": "Ongoing",
+      "position": 21,
+      "color": "green",
+      "probability": 0.0
+    },
+    {
+      "name": "Trial Declined",
+      "deal_status": "Trial Declined",
+      "type": "Lost",
+      "position": 81,
+      "color": "red",
+      "probability": 0.0
+    }
+  ],
+  "lead_statuses": [
+    {
+      "name": "In Progress",
+      "lead_status": "In Progress",
+      "type": "Ongoing",
+      "position": 2,
+      "color": "yellow"
+    },
+    {
+      "name": "Junk",
+      "lead_status": "Junk",
+      "type": "Lost",
+      "position": 4,
+      "color": "purple"
+    },
+    {
+      "name": "Lead Processing Ended",
+      "lead_status": "Lead Processing Ended",
+      "type": "Lost",
+      "position": 8,
+      "color": "red"
+    },
+    {
+      "name": "New",
+      "lead_status": "New",
+      "type": "Open",
+      "position": 1,
+      "color": "gray"
+    },
+    {
+      "name": "Qualified",
+      "lead_status": "Qualified",
+      "type": "Won",
+      "position": 3,
+      "color": "green"
+    }
+  ],
+  "layouts": [
+    {
+      "name": "Address-Quick Entry",
+      "dt": "Address",
+      "type": "Quick Entry",
+      "layout": "[{\"name\": \"details_section\", \"columns\": [{\"name\": \"column_uSSG\", \"fields\": [\"address_title\", \"address_type\", \"address_line1\", \"address_line2\"]}]}, {\"name\": \"location_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_TCoZ\", \"fields\": [\"country\", \"city\"]}, {\"name\": \"column_PqrK\", \"fields\": [\"state\", \"pincode\"]}]}]"
+    },
+    {
+      "name": "Contact-Quick Entry",
+      "dt": "Contact",
+      "type": "Quick Entry",
+      "layout": "[{\"name\": \"salutation_section\", \"columns\": [{\"name\": \"column_eXks\", \"fields\": [\"salutation\"]}]}, {\"name\": \"full_name_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_cSxf\", \"fields\": [\"first_name\"]}, {\"name\": \"column_yBc7\", \"fields\": [\"last_name\"]}]}, {\"name\": \"email_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_tH3L\", \"fields\": [\"email_id\"]}]}, {\"name\": \"mobile_gender_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_lrfI\", \"fields\": [\"mobile_no\"]}, {\"name\": \"column_Tx3n\", \"fields\": [\"gender\"]}]}, {\"name\": \"organization_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_S0J8\", \"fields\": [\"company_name\"]}]}, {\"name\": \"designation_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_bsO8\", \"fields\": [\"designation\"]}]}, {\"name\": \"address_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_W3VY\", \"fields\": [\"address\"]}]}]"
+    },
+    {
+      "name": "Contact-Side Panel",
+      "dt": "Contact",
+      "type": "Side Panel",
+      "layout": "[{\"label\": \"Details\", \"name\": \"details_section\", \"opened\": true, \"columns\": [{\"name\": \"column_eIWl\", \"fields\": [\"salutation\", \"first_name\", \"last_name\", \"email_id\", \"mobile_no\", \"gender\", \"company_name\", \"designation\", \"address\"]}]}]"
+    },
+    {
+      "name": "CRM Call Log-Quick Entry",
+      "dt": "CRM Call Log",
+      "type": "Quick Entry",
+      "layout": "[{\"name\":\"details_section\",\"columns\":[{\"name\":\"column_uMSG\",\"fields\":[\"type\",\"from\",\"duration\"]},{\"name\":\"column_wiZT\",\"fields\":[\"to\",\"status\",\"caller\",\"receiver\"]}]}]"
+    },
+    {
+      "name": "CRM Deal-Data Fields",
+      "dt": "CRM Deal",
+      "type": "Data Fields",
+      "layout": "[{\"name\":\"first_tab\",\"sections\":[{\"label\":\"Details\",\"name\":\"details_section\",\"opened\":true,\"columns\":[{\"name\":\"column_z9XL\",\"fields\":[\"organization\",\"company_description\",\"industry\",\"no_of_employees\",\"annual_revenue\"]},{\"name\":\"column_gM4w\",\"fields\":[\"website\",\"linkedin\",\"twitter\",\"facebook\",\"closed_date\",\"next_step\"]},{\"name\":\"column_gWmE\",\"fields\":[\"territory\",\"probability\",\"deal_owner\"]}]},{\"label\":\"Products\",\"name\":\"section_jHhQ\",\"opened\":true,\"columns\":[{\"name\":\"column_xiNF\",\"fields\":[\"products\"]}],\"editingLabel\":false,\"hideLabel\":true},{\"label\":\"New Section\",\"name\":\"section_WNOQ\",\"opened\":true,\"columns\":[{\"name\":\"column_ziBW\",\"fields\":[\"total\"]},{\"label\":\"\",\"name\":\"column_wuwA\",\"fields\":[\"net_total\"]}],\"hideBorder\":true,\"hideLabel\":true}]}]"
+    },
+    {
+      "name": "CRM Deal-Quick Entry",
+      "dt": "CRM Deal",
+      "type": "Quick Entry",
+      "layout": "[{\"name\": \"organization_section\", \"hidden\": true, \"editable\": false, \"columns\": [{\"name\": \"column_GpMP\", \"fields\": [\"organization\"]}, {\"name\": \"column_FPTn\", \"fields\": []}]}, {\"name\": \"organization_details_section\", \"editable\": false, \"columns\": [{\"name\": \"column_S3tQ\", \"fields\": [\"organization_name\", \"territory\"]}, {\"name\": \"column_KqV1\", \"fields\": [\"website\", \"annual_revenue\", \"company_description\"]}, {\"name\": \"column_1r67\", \"fields\": [\"no_of_employees\", \"industry\", \"linkedin\", \"twitter\", \"facebook\"]}]}, {\"name\": \"contact_section\", \"hidden\": true, \"editable\": false, \"columns\": [{\"name\": \"column_CeXr\", \"fields\": [\"contact\"]}, {\"name\": \"column_yHbk\", \"fields\": []}]}, {\"name\": \"contact_details_section\", \"editable\": false, \"columns\": [{\"name\": \"column_ZTWr\", \"fields\": [\"salutation\", \"email\"]}, {\"name\": \"column_tabr\", \"fields\": [\"first_name\", \"mobile_no\"]}, {\"name\": \"column_Qjdx\", \"fields\": [\"last_name\", \"gender\"]}]}, {\"name\": \"deal_section\", \"columns\": [{\"name\": \"column_mdps\", \"fields\": [\"status\"]}, {\"name\": \"column_H40H\", \"fields\": [\"deal_owner\"]}]}]"
+    },
+    {
+      "name": "CRM Deal-Side Panel",
+      "dt": "CRM Deal",
+      "type": "Side Panel",
+      "layout": "[{\"label\": \"Contacts\", \"name\": \"contacts_section\", \"opened\": true, \"editable\": false, \"contacts\": []}]"
+    },
+    {
+      "name": "CRM Lead-Data Fields",
+      "dt": "CRM Lead",
+      "type": "Data Fields",
+      "layout": "[{\"label\": \"Details\", \"name\": \"details_section\", \"opened\": true, \"columns\": [{\"name\": \"column_ZgLG\", \"fields\": [\"organization\", \"company_description\", \"industry\", \"no_of_employees\"]}, {\"name\": \"column_TbYq\", \"fields\": [\"website\", \"linkedin\", \"twitter\", \"facebook\", \"job_title\"]}, {\"name\": \"column_OKSX\", \"fields\": [\"territory\", \"source\", \"lead_owner\"]}]}, {\"label\": \"Person\", \"name\": \"person_section\", \"opened\": true, \"columns\": [{\"name\": \"column_6c5g\", \"fields\": [\"salutation\", \"email\"]}, {\"name\": \"column_1n7Q\", \"fields\": [\"first_name\", \"mobile_no\"]}, {\"name\": \"column_cT6C\", \"fields\": [\"last_name\"]}]}]"
+    },
+    {
+      "name": "CRM Lead-Quick Entry",
+      "dt": "CRM Lead",
+      "type": "Quick Entry",
+      "layout": "[{\"name\": \"person_section\", \"columns\": [{\"name\": \"column_5jrk\", \"fields\": [\"salutation\", \"email\"]}, {\"name\": \"column_5CPV\", \"fields\": [\"first_name\", \"mobile_no\"]}, {\"name\": \"column_gXOy\", \"fields\": [\"last_name\", \"gender\"]}]}, {\"name\": \"organization_section\", \"columns\": [{\"name\": \"column_GHfX\", \"fields\": [\"organization\", \"territory\"]}, {\"name\": \"column_hXjS\", \"fields\": [\"website\", \"annual_revenue\", \"company_description\"]}, {\"name\": \"column_RDNA\", \"fields\": [\"no_of_employees\", \"industry\", \"linkedin\", \"twitter\", \"facebook\"]}]}, {\"name\": \"lead_section\", \"columns\": [{\"name\": \"column_EO1H\", \"fields\": [\"status\"]}, {\"name\": \"column_RWBe\", \"fields\": [\"lead_owner\"]}]}]"
+    },
+    {
+      "name": "CRM Lead-Side Panel",
+      "dt": "CRM Lead",
+      "type": "Side Panel",
+      "layout": "[{\"label\": \"Details\", \"name\": \"details_section\", \"opened\": true, \"columns\": [{\"name\": \"column_kl92\", \"fields\": [\"organization\", \"company_description\", \"website\", \"territory\", \"industry\", \"no_of_employees\", \"job_title\", \"source\", \"lead_owner\", \"linkedin\", \"twitter\", \"facebook\"]}]}, {\"label\": \"Person\", \"name\": \"person_section\", \"opened\": true, \"columns\": [{\"name\": \"column_XmW2\", \"fields\": [\"salutation\", \"first_name\", \"last_name\", \"email\", \"mobile_no\"]}]}]"
+    },
+    {
+      "name": "CRM Organization-Quick Entry",
+      "dt": "CRM Organization",
+      "type": "Quick Entry",
+      "layout": "[{\"name\": \"organization_section\", \"columns\": [{\"name\": \"column_zOuv\", \"fields\": [\"organization_name\"]}]}, {\"name\": \"website_revenue_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_I5Dy\", \"fields\": [\"website\", \"company_description\"]}, {\"name\": \"column_Rgss\", \"fields\": [\"annual_revenue\"]}]}, {\"name\": \"territory_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_w6ap\", \"fields\": [\"territory\"]}]}, {\"name\": \"employee_industry_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_u5tZ\", \"fields\": [\"no_of_employees\", \"linkedin\", \"twitter\"]}, {\"name\": \"column_FFrT\", \"fields\": [\"industry\", \"facebook\"]}]}, {\"name\": \"address_section\", \"hideBorder\": true, \"columns\": [{\"name\": \"column_O2dk\", \"fields\": [\"address\"]}]}]"
+    },
+    {
+      "name": "CRM Organization-Side Panel",
+      "dt": "CRM Organization",
+      "type": "Side Panel",
+      "layout": "[{\"label\": \"Details\", \"name\": \"details_section\", \"opened\": true, \"columns\": [{\"name\": \"column_IJOV\", \"fields\": [\"organization_name\", \"company_description\", \"website\", \"territory\", \"industry\", \"no_of_employees\", \"address\", \"linkedin\", \"twitter\", \"facebook\"]}]}]"
+    },
+    {
+      "name": "CRM Task-Quick Entry",
+      "dt": "CRM Task",
+      "type": "Quick Entry",
+      "layout": "[{\"name\":\"first_tab\",\"sections\":[{\"name\":\"details_section\",\"columns\":[{\"name\":\"column_X9sG\",\"fields\":[\"title\",\"description\"]}]},{\"name\":\"assignment_section\",\"columns\":[{\"name\":\"column_9XjK\",\"fields\":[\"priority\",\"due_date\",\"all_day\"]},{\"name\":\"column_7s8n\",\"fields\":[\"assigned_to\",\"status\"]}],\"hideBorder\":true}]}]"
+    },
+    {
+      "name": "FCRM Note-Quick Entry",
+      "dt": "FCRM Note",
+      "type": "Quick Entry",
+      "layout": "[{\"name\":\"details_section\",\"columns\":[{\"name\":\"column_o2s9\",\"fields\":[\"title\", \"content\"]}]}]"
+    }
+  ],
+  "public_views": [
+    {
+      "dt": "CRM Deal",
+      "type": "kanban",
+      "label": "In-Person Sales",
+      "route_name": "Deals",
+      "column_field": "status",
+      "title_field": "lead_name",
+      "rows": "[\"name\", \"lead_name\", \"status\", \"custom_sales_pipeline\", \"custom_deal_type\", \"email\", \"mobile_no\"]",
+      "filters": "{\"custom_sales_pipeline\": \"In-Person Sales\"}",
+      "kanban_columns": "[{\"name\": \"New\", \"color\": \"blue\"}, {\"name\": \"Deal Draft\", \"color\": \"green\"}, {\"name\": \"Deal Agreed\", \"color\": \"orange\"}, {\"name\": \"Deal Finalized\", \"color\": \"green\"}, {\"name\": \"No Deal Reached\", \"color\": \"red\"}, {\"name\": \"Deal Canceled\", \"color\": \"red\"}, {\"name\": \"Deal Ended\", \"color\": \"gray\"}, {\"name\": \"Contract Renewed\", \"color\": \"green\"}]",
+      "kanban_fields": "[\"custom_deal_type\", \"email\", \"mobile_no\"]",
+      "order_by": "modified desc",
+      "public": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "type": "kanban",
+      "label": "Phone Sales",
+      "route_name": "Deals",
+      "column_field": "status",
+      "title_field": "lead_name",
+      "rows": "[\"name\", \"lead_name\", \"status\", \"custom_sales_pipeline\", \"custom_deal_type\", \"email\", \"mobile_no\"]",
+      "filters": "{\"custom_sales_pipeline\": \"Phone Sales\"}",
+      "kanban_columns": "[{\"name\": \"New\", \"color\": \"blue\"}, {\"name\": \"On Trial\", \"color\": \"green\"}, {\"name\": \"Deal Draft\", \"color\": \"green\"}, {\"name\": \"Deal Agreed\", \"color\": \"orange\"}, {\"name\": \"Deal Finalized\", \"color\": \"green\"}, {\"name\": \"No Deal Reached\", \"color\": \"red\"}, {\"name\": \"Trial Declined\", \"color\": \"red\"}, {\"name\": \"Deal Canceled\", \"color\": \"red\"}, {\"name\": \"Deal Ended\", \"color\": \"gray\"}, {\"name\": \"Contract Renewed\", \"color\": \"green\"}]",
+      "kanban_fields": "[\"custom_deal_type\", \"email\", \"mobile_no\"]",
+      "order_by": "modified desc",
+      "public": 1
+    },
+    {
+      "dt": "CRM Call Log",
+      "type": "list",
+      "label": "Missed Zadarma Calls",
+      "route_name": "Call Logs",
+      "filters": "{\n \"custom_rutv_call_provider\": \"Zadarma\",\n \"custom_rutv_missed_call\": 1\n}",
+      "order_by": "start_time desc",
+      "public": 1
+    },
+    {
+      "dt": "CRM Deal",
+      "type": "list",
+      "label": "Outstanding Balances",
+      "route_name": "OutstandingBalances",
+      "rows": "[\"name\", \"lead_name\", \"custom_outstanding_balance\", \"currency\"]",
+      "filters": "{\"custom_outstanding_balance\": [\">\", 0]}",
+      "order_by": "custom_outstanding_balance desc",
+      "public": 1
+    }
+  ]
+}

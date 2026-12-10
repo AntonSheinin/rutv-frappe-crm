@@ -31,6 +31,8 @@
 import TaskArea from '@/components/Activities/TaskArea.vue'
 import Filter from '@/components/Filter.vue'
 import SortBy from '@/components/SortBy.vue'
+import { sessionStore } from '@/stores/session'
+import { useStorage } from '@vueuse/core'
 import { call, LoadingIndicator } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
 
@@ -40,7 +42,10 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
 })
 
-const controls = ref({ data: true, params: { filters: {}, order_by: '' } })
+const { user } = sessionStore()
+const filters = useStorage(`rutv:record-tasks:filters:${user}`, {})
+const orderBy = useStorage(`rutv:record-tasks:sort:${user}`, '')
+const controls = ref({ data: true, params: { filters, order_by: orderBy } })
 const orderedNames = ref(null)
 const querying = ref(false)
 const error = ref('')
@@ -65,11 +70,7 @@ function updateSort(orderBy) {
 }
 
 watch(
-  [
-    tasksByName,
-    () => controls.value.params.filters,
-    () => controls.value.params.order_by,
-  ],
+  [tasksByName, filters, orderBy],
   async ([tasks, filters, orderBy], _previous, onCleanup) => {
     let current = true
     onCleanup(() => {
@@ -108,5 +109,6 @@ watch(
       if (current) querying.value = false
     }
   },
+  { immediate: true },
 )
 </script>

@@ -5,6 +5,7 @@ app_description = "Lead and deal pipeline settings for the RuTV CRM site"
 app_email = "admin@rutv.co.il"
 app_license = "AGPL-3.0"
 required_apps = ["crm"]
+after_install = "rutv_crm_pipeline.site_metadata.execute"
 
 extend_doctype_class = {
     "CRM Lead": ["rutv_crm_pipeline.lead_views.LeadListDefaults"],

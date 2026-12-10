@@ -1,21 +1,16 @@
 # Only the source consumed by the intended build is in its context.
 **
 !Dockerfile
+!pyproject.toml
 !rutv_crm_pipeline/
 !rutv_crm_pipeline/**
-!automation/
-!automation/native-records.json
 !frontend/
-!frontend/branding/
-!frontend/branding/**
-!frontend/pwa-chrome-colors.js
-!frontend/zadarma.js
-!frontend/ZadarmaPhoneButton.vue
-!frontend/ZadarmaNumber.vue
-!frontend/useZadarmaPhone.js
+!frontend/**
 !deploy/
+!deploy/build_overlay.py
+!deploy/frontend-files.json
 !deploy/patches/
-!deploy/patches/**
+!deploy/patches/production.patch
 **/.env*
 **/site_config.json
 **/common_site_config.json
@@ -24,4 +19,6 @@
 **/*.p12
 **/__pycache__
 **/*.py[cod]
+**/bitrix24-automation
+**/bitrix24-deal-schemas
 **/bitrix_import.py

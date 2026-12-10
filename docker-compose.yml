@@ -1,19 +1,16 @@
-﻿name: ${RUTV_PROJECT:?Set the approved Compose project name}
+name: ${RUTV_PROJECT:?Set the approved Compose project name}
 
 x-crm: &crm
   image: ${RUTV_CRM_IMAGE:?Set the reviewed CRM image reference}
-  working_dir: /home/frappe/frappe-bench
   restart: unless-stopped
   volumes:
-    - sites:/home/frappe/frappe-bench/sites
-  networks:
-    - crm
+    - &sites_mount sites:/home/frappe/frappe-bench/sites
 
 services:
   backend:
     <<: *crm
     volumes:
-      - sites:/home/frappe/frappe-bench/sites
+      - *sites_mount
       - type: bind
         source: ${RUTV_VAULT_KEY_DIR:?Set the existing vault key directory}
         target: /run/rutv-card-vault
@@ -62,6 +59,6 @@ volumes:
     name: ${RUTV_SITES_VOLUME:?Set the existing sites volume}
 
 networks:
-  crm:
+  default:
     external: true
     name: ${RUTV_NETWORK:?Set the existing CRM database and Redis network}

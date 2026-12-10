@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rutv-crm-pipeline"
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = {attr = "rutv_crm_pipeline.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["rutv_crm_pipeline*"]
+
+[tool.setuptools.package-data]
+rutv_crm_pipeline = ["modules.txt", "patches.txt", "agreement_files/*", "resources/*.json"]

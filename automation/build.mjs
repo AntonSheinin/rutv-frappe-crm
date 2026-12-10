@@ -155,5 +155,5 @@ const agreementType = {
     { role: 'Sales User', read: 1 },
   ],
 }
-writeFileSync(new URL('./native-records.json', import.meta.url),
+writeFileSync(new URL('../rutv_crm_pipeline/resources/native-records.json', import.meta.url),
   JSON.stringify({ cutover, agreement_records: [agreementType], fields, flows }, null, 2) + '\n')

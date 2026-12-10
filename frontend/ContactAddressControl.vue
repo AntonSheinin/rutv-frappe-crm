@@ -2,8 +2,8 @@
   <Button
     class="w-full justify-start"
     variant="subtle"
-    :label="currentAddress?.label || (value ? __('Address') : __('Add Address'))"
-    :title="currentAddress?.label"
+    :label="currentAddress?.label || (value ? __('Address') : legacyText || emptyLabel || __('Add Address'))"
+    :title="currentAddress?.label || (!value ? legacyText : undefined)"
     :icon-left="value ? 'lucide-map-pin' : 'lucide-plus'"
     :disabled="disabled || Boolean(value && !currentAddress?.can_write)"
     @click="editAddress"
@@ -19,6 +19,8 @@ import { useTelemetry } from '@framework/ui/telemetry'
 const props = defineProps({
   value: { type: String, default: '' },
   disabled: Boolean,
+  legacyText: String,
+  emptyLabel: String,
 })
 const emit = defineEmits(['change'])
 const { showModal } = useDoctypeModal()
@@ -40,6 +42,7 @@ function editAddress() {
   showModal({
     doctype: 'Address',
     name: props.value || null,
+    defaults: !props.value && props.legacyText ? { address_line1: props.legacyText } : {},
     callbacks: {
       afterInsert: (doc) => {
         capture('address_created')
