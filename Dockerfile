@@ -6,3 +6,5 @@ WORKDIR /home/frappe/frappe-bench
 
 RUN --mount=type=bind,target=/mnt/rutv-source \
     env/bin/python /mnt/rutv-source/deploy/build_overlay.py /mnt/rutv-source
+
+COPY --chmod=0755 deploy/entrypoint.sh /usr/local/bin/entrypoint.sh

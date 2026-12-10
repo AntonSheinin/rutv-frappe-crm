@@ -1,6 +1,6 @@
 # RuTV Frappe CRM
 
-RuTV's local source repository for the Frappe CRM customizations. The repository tracks the application source, deployment definitions, and historical references needed to verify the rollout. The original workspace move is recorded in the baseline commit.
+This repository contains RuTV's Frappe CRM customizations, the Docker image build, and the production deployment workflow. The original workspace move is recorded in the baseline commit.
 
 ## Repository layout
 
@@ -12,31 +12,32 @@ RuTV's local source repository for the Frappe CRM customizations. The repository
 | `rutv_crm_pipeline/resources/` and `automation/` | Site schema, ten native automation definitions, and the generator for the automation fixture. |
 | `tests/` and `tools/site/` | Local Node tests, upstream CRM frontend tests, and Bench checks and setup scripts. |
 | `reference/` | Historical overlays and rollout scripts for parity review. Their original paths and the retired files are available in the baseline commit. The scripts here are reference material. |
-| `Dockerfile`, `docker-compose.yml`, `.env.example` | Source files for the future build and deployment. |
+| `Dockerfile` and `deploy/entrypoint.sh` | Build the customized CRM image and publish its baked assets when the containers start. |
+| `docker-compose.yml` and `.env.example` | Compose configuration and example values for local validation. |
+| `.github/workflows/deploy.yml` and `deploy/production.sh` | Manual GitHub Actions workflow and production deployment script. |
 
 The one-time Bitrix migration tools and exports stay in the original workspace. The legacy schema and lookup used by existing Leads, Deals, and other records are retained in the app.
 
 ## Local checks
 
-These commands render configuration or run offline checks. Compose uses the example site and storage names.
+These commands render the Compose configuration, run source tests, and build the image locally. Compose uses the example site and storage names.
 
 ```sh
 docker compose --env-file .env.example config --quiet
 node --test tests/node/zadarma_audio.test.mjs
 node tests/node/test_deal_calling.mjs frontend/zadarma.js frontend/ZadarmaNumber.vue
 docker buildx build --load -t rutv-crm:local .
-bash deploy/smoke_image.sh rutv-crm:local
 ```
 
 The Frappe checks in `tools/site/` require an isolated Bench site. Some create or modify records, so use disposable test data. The Vue tests in `tests/crm-frontend/` run in the matching upstream CRM frontend and require its dependencies and aliases.
 
 ## Git and deployment
 
-From GitHub **Actions → Deploy RuTV CRM → Run workflow**, select `main` for the workflow definition. Use `operation=build` and enter the reviewed `source_branch`. The workflow builds that commit from the upstream image pinned in `Dockerfile`, publishes it to `ghcr.io/antonsheinin/rutv-frappe-crm`, and tests the published digest on a fresh site in a private Docker network.
+Open **Actions → Deploy RuTV CRM → Run workflow** and run it on `main`. The workflow runs the Node source tests, builds the dispatched `main` commit from the upstream image pinned in `Dockerfile`, and publishes it to `ghcr.io/antonsheinin/rutv-frappe-crm`. After a successful push to GHCR, the deployment job uses that exact image digest. The workflow requires a manual launch. Runs dispatched from other branches skip both jobs.
 
-For the first production release, restore a protected production copy to an isolated site and validate the exact digest from the successful build. Disable outbound integrations and use test vault keys and records. Check the CRM workflows, workers, shared-volume assets and PWA upgrade, and rehearse migration failure and restoration. If a merge changes the commit SHA, build and verify that commit before promotion. Use `operation=promote` with the successful `build_run` ID to deploy the verified digest without rebuilding.
+Before the first production run, rehearse deployment and recovery using a build of the release source and a protected production backup restored to an isolated site. Disable outbound integrations and use test vault keys and records. Check the CRM workflows, workers, shared-volume assets and PWA upgrade, and rehearse migration failure and restoration.
 
-In the GitHub `production` environment, set the `RUTV_DEPLOY_HOST` variable to the production SSH hostname or IP and add `RUTV_DEPLOY_SSH_KEY` and `RUTV_DEPLOY_KNOWN_HOSTS` as secrets. The deploy key must be authorized for `anton` on `hetzner2`. The known-hosts entry must match the SSH host. GHCR uses the workflow's `GITHUB_TOKEN`. If the package was created separately, grant this repository Actions access.
+In the GitHub repository, open **Settings → Secrets and variables → Actions**. Set `RUTV_DEPLOY_HOST` as a repository variable with the production SSH hostname or IP. Add `RUTV_DEPLOY_SSH_KEY` and `RUTV_DEPLOY_KNOWN_HOSTS` as repository secrets. The deploy key must be authorized for `anton` on `hetzner2`. The known-hosts entry must match the SSH host. GHCR uses the workflow's `GITHUB_TOKEN`. If the package was created separately, grant this repository Actions access.
 
 The [production script](deploy/production.sh) uses the server's existing `./crm-compose` wrapper and `.env`. It pulls the published digest, copies the active Compose override with the new image references, enters maintenance, backs up the site to `pipeline-release/backups/`, and runs `bench migrate` from the new image. It then switches `active-image.yaml` to the staged override and starts the application services. The repository's `docker-compose.yml` is available for local validation.
 

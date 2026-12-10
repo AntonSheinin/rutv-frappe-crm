@@ -26,7 +26,6 @@ release_dir=$PWD/pipeline-release
 active=$release_dir/active-image.yaml
 release="ghcr-$run_number-$run_attempt"
 override=$release_dir/rollout-$release-images.yaml
-backup_dir=$release_dir/backups/$release
 migration_container=frappe-crm-migrate-$release
 nginx_site=/etc/nginx/sites-available/$site
 web=(backend frontend websocket)
@@ -159,7 +158,8 @@ publish_nginx nginx-crm-maintenance.conf
 docker exec "$backend" bench flow-server stop </dev/null
 
 # Copy and verify a full backup outside Docker volumes before migrating.
-mkdir -p "$backup_dir"
+mkdir -p "$release_dir/backups"
+backup_dir=$(mktemp -d "$release_dir/backups/$release.XXXXXX")
 backup_stage=$(docker exec "$backend" mktemp -d)
 docker exec "$backend" bench --site "$site" backup --with-files --compress --ignore-backup-conf --backup-path "$backup_stage" </dev/null
 docker cp "$backend:$backup_stage/." "$backup_dir/"
@@ -178,7 +178,7 @@ done
 migration_started=1
 "${candidate_compose[@]}" run --rm --no-deps --pull never --name "$migration_container" -T backend bench --site "$site" migrate </dev/null
 
-ln -s "${override##*/}" "$release_dir/.active-$release"
+ln -sfnT "${override##*/}" "$release_dir/.active-$release"
 mv -Tf "$release_dir/.active-$release" "$active"
 ./crm-compose up -d --no-deps --no-build --pull never --wait "${web[@]}" </dev/null
 check_http /api/method/ping | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("message") != "pong")'
