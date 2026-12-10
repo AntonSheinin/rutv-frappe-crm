@@ -21,6 +21,8 @@ if ! IFS= read -r registry_token || [[ -z "$registry_token" ]]; then
 fi
 
 cd /home/anton/frappe-crm
+env_file=/home/anton/rutv-crm/.env
+test -r "$env_file" || fail "Cannot read $env_file."
 site=crm.rutv.co.il
 release_dir=$PWD/pipeline-release
 active=$release_dir/active-image.yaml
@@ -50,50 +52,55 @@ check_mount() {
         grep -Fx "$volume $destination" >/dev/null || fail "Unexpected Docker mount at $destination."
 }
 
-backend=$(./crm-compose ps -q backend)
-database=$(./crm-compose ps -q db)
+# Use the running stack's Compose file list with the new deployment environment file.
+backend=$(docker ps -q --filter label=com.docker.compose.project=frappe-crm \
+    --filter label=com.docker.compose.service=backend --filter label=com.docker.compose.oneoff=False)
 check_mount "$backend" frappe-crm_sites /home/frappe/frappe-bench/sites
-check_mount "$database" frappe-crm_db-data /var/lib/mysql
-[[ $(docker inspect --format '{{.State.Health.Status}}' "$database") == healthy ]] || fail 'Production MariaDB is unhealthy.'
-./crm-compose exec -T backend bench --site "$site" list-apps </dev/null | grep -E '^rutv_crm_pipeline[[:space:]]' >/dev/null
-
-# Replace the last file in the running stack's Compose file list.
 compose_files_label=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$backend")
 IFS=, read -r -a compose_files <<< "$compose_files_label"
 if (( ${#compose_files[@]} < 2 )) || [[ "${compose_files[-1]}" != "$active" ]]; then
     fail 'The running backend does not identify the expected active Compose override.'
 fi
-compose_files[-1]=$override
-candidate_compose=(docker compose --project-name frappe-crm --env-file .env)
+unset 'compose_files[-1]'
+compose=(docker compose --project-name frappe-crm --env-file "$env_file")
 for file in "${compose_files[@]}"; do
-    candidate_compose+=(-f "$file")
+    compose+=(-f "$file")
 done
 
+active_compose() {
+    "${compose[@]}" -f "$active" "$@"
+}
+
+database=$(active_compose ps -q db)
+check_mount "$database" frappe-crm_db-data /var/lib/mysql
+[[ $(docker inspect --format '{{.State.Health.Status}}' "$database") == healthy ]] || fail 'Production MariaDB is unhealthy.'
+active_compose exec -T backend bench --site "$site" list-apps </dev/null | grep -E '^rutv_crm_pipeline[[:space:]]' >/dev/null
+
 # Carry over settings owned by the active override, including the card-vault mount.
-python3 - "$active" "$override" "$image" "$revision" "${#image_services[@]}" \
-    "${image_services[@]}" "${candidate_compose[@]}" <<'PY'
+python3 - "$env_file" "$active" "$override" "$image" "$revision" "${#image_services[@]}" \
+    "${image_services[@]}" "${compose[@]}" <<'PY'
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-active, override, image, revision, service_count, *arguments = sys.argv[1:]
+env_file, active, override, image, revision, service_count, *arguments = sys.argv[1:]
 services = arguments[:int(service_count)]
-candidate = arguments[int(service_count):]
+compose = arguments[int(service_count):]
 
 def config(*command):
     return json.loads(subprocess.check_output([*command, 'config', '--format', 'json']))
 
 release = json.loads(subprocess.check_output([
-    'docker', 'compose', '-f', active, 'config', '--format', 'json', '--no-interpolate',
+    'docker', 'compose', '--env-file', env_file, '-f', active, 'config', '--format', 'json', '--no-interpolate',
     '--no-normalize', '--no-consistency', '--no-path-resolution', '--no-env-resolution',
 ]))
-current = config('./crm-compose')
+current = config(*compose, '-f', active)
 for service in services:
     release['services'][service]['image'] = image
     current['services'][service]['image'] = image
 Path(override).write_text(f'# Source commit: {revision}\n{json.dumps(release, indent=2)}\n', encoding='utf-8')
-if config(*candidate) != current:
+if config(*compose, '-f', override) != current:
     sys.exit('The proposed Compose release changes more than the selected CRM images.')
 PY
 
@@ -119,9 +126,9 @@ check_http() {
 
 start_flow() {
     local flow_status
-    flow_status=$(./crm-compose exec -T backend bench flow-server status </dev/null) || return
+    flow_status=$(active_compose exec -T backend bench flow-server status </dev/null) || return
     if [[ "$flow_status" == *'not running'* ]]; then
-        ./crm-compose exec -T backend bench flow-server start </dev/null
+        active_compose exec -T backend bench flow-server start </dev/null
     fi
 }
 
@@ -137,11 +144,11 @@ finish() {
         if (( migration_started )); then
             publish_nginx nginx-crm-maintenance.conf || true
             docker stop "$migration_container" >/dev/null 2>&1 || true
-            ./crm-compose stop "${jobs[@]}" "${web[@]}" </dev/null || true
+            active_compose stop "${jobs[@]}" "${web[@]}" </dev/null || true
             printf 'Deployment failed after migration began. Check maintenance and migration container %s before recovery.\n' "$migration_container" >&2
             printf 'Previous override: %s\nBackup: %s\n' "$previous" "$backup_dir" >&2
-        elif ./crm-compose start "${web[@]}" </dev/null && start_flow &&
-            ./crm-compose start "${jobs[@]}" </dev/null && publish_nginx nginx-crm.conf; then
+        elif active_compose start "${web[@]}" </dev/null && start_flow &&
+            active_compose start "${jobs[@]}" </dev/null && publish_nginx nginx-crm.conf; then
             printf 'Deployment stopped before migration. The previous release is back online.\n' >&2
         else
             printf 'Could not restore service before migration. Check production manually.\n' >&2
@@ -154,7 +161,7 @@ trap 'exit 143' TERM HUP
 
 maintenance=1
 publish_nginx nginx-crm-maintenance.conf
-./crm-compose stop "${jobs[@]}" frontend websocket </dev/null
+active_compose stop "${jobs[@]}" frontend websocket </dev/null
 docker exec "$backend" bench flow-server stop </dev/null
 
 # Copy and verify a full backup outside Docker volumes before migrating.
@@ -174,17 +181,17 @@ for file in "$backup_prefix"-{database.sql.gz,files.tgz,private-files.tgz,site_c
     if [[ "$file" == *.gz || "$file" == *.tgz ]]; then gzip -t -- "$file"; fi
 done
 
-./crm-compose stop backend </dev/null
+active_compose stop backend </dev/null
 migration_started=1
-"${candidate_compose[@]}" run --rm --no-deps --pull never --name "$migration_container" -T backend bench --site "$site" migrate </dev/null
+"${compose[@]}" -f "$override" run --rm --no-deps --pull never --name "$migration_container" -T backend bench --site "$site" migrate </dev/null
 
 ln -sfnT "${override##*/}" "$release_dir/.active-$release"
 mv -Tf "$release_dir/.active-$release" "$active"
-./crm-compose up -d --no-deps --no-build --pull never --wait "${web[@]}" </dev/null
+active_compose up -d --no-deps --no-build --pull never --wait "${web[@]}" </dev/null
 check_http /api/method/ping | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("message") != "pong")'
 check_http /assets/crm/frontend/rutv-crm.webmanifest >/dev/null
 start_flow
-./crm-compose up -d --no-deps --no-build --pull never --wait "${jobs[@]}" </dev/null
+active_compose up -d --no-deps --no-build --pull never --wait "${jobs[@]}" </dev/null
 publish_nginx nginx-crm.conf
 maintenance=0
 printf 'Deployed %s (%s). Previous override: %s. Backup: %s\n' "$image" "$revision" "$previous" "$backup_dir"
