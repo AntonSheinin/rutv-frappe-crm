@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- Deployments can stop the flow server in the existing backend and in future CRM images.
 - Seed the frontend asset link on new sites volumes. CRM containers can start concurrently without rewriting the shared link.
 - Serialize production deployments in GitHub Actions and on the host. Record deployment progress and the named migration container for recovery after an interruption.
 

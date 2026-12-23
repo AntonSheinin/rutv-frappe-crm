@@ -185,9 +185,17 @@ trap 'exit 143' TERM HUP
 
 write_recovery shutdown
 "${compose[@]}" stop frontend websocket scheduler </dev/null
+backend_stopped=false
 flow_status=$("${compose[@]}" exec -T backend bench flow-server status </dev/null)
 if [[ "$flow_status" != *'not running'* ]]; then
-    "${compose[@]}" exec -T backend bench flow-server stop </dev/null
+    ps_path=$("${compose[@]}" exec -T backend sh -c 'command -v ps || true' </dev/null)
+    if [[ -n "$ps_path" ]]; then
+        "${compose[@]}" exec -T backend bench flow-server stop </dev/null
+    else
+        printf 'The running backend has no ps. Stopping the backend container to stop its flow server.\n'
+        "${compose[@]}" stop backend </dev/null
+        backend_stopped=true
+    fi
 fi
 worker_ids=$("${compose[@]}" ps -q "${workers[@]}")
 "${compose[@]}" stop --timeout 300 "${workers[@]}" </dev/null
@@ -195,7 +203,9 @@ while IFS= read -r worker; do
     [[ -z "$worker" || $(docker inspect --format '{{.State.ExitCode}}' "$worker") == 0 ]] ||
         fail "A CRM worker did not stop gracefully: $worker"
 done <<< "$worker_ids"
-"${compose[@]}" stop backend </dev/null
+if [[ "$backend_stopped" == false ]]; then
+    "${compose[@]}" stop backend </dev/null
+fi
 
 write_recovery migration
 RUTV_CRM_IMAGE=$candidate "${compose[@]}" run --detach --no-deps --pull never -T \
