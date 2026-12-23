@@ -33,8 +33,6 @@ The Frappe checks in `tools/site/` require an isolated Bench site. Some create o
 
 Open **Actions → Deploy RuTV CRM → Run workflow** and run it on `main`. The workflow runs the Node source tests, builds the dispatched `main` commit from the upstream image pinned in `Dockerfile`, and publishes it to `ghcr.io/antonsheinin/rutv-frappe-crm`. After a successful push to GHCR, the deployment job uses that exact image digest. The workflow requires a manual launch. Runs dispatched from other branches skip both jobs.
 
-Select **Build and verify the production connection without deploying** to build the image on GitHub and run the server preflight before the first release. This mode leaves the image on the runner and the CRM online.
-
 Before the first production run, rehearse deployment and recovery using a build of the release source and a protected production backup restored to an isolated site. Disable outbound integrations and use test vault keys and records. Check the CRM workflows, workers, shared-volume assets and PWA upgrade, and rehearse migration failure and restoration.
 
 In GitHub **Settings → Secrets and variables → Actions**, set `RUTV_DEPLOY_HOST` and add the `RUTV_DEPLOY_SSH_KEY` and `RUTV_DEPLOY_KNOWN_HOSTS` secrets for `anton` on `hetzner2`. Restrict the deployment key to `/home/anton/rutv-crm/production.sh` with OpenSSH's `restrict` and `command=` options. The build job publishes to GHCR with its GitHub token. The deployment job passes its read-only job token over SSH, and the server uses a temporary Docker configuration for the pull. A manual invocation can use the deployment account's existing Docker credentials.
