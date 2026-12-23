@@ -8,15 +8,6 @@ fail() {
 }
 
 image_pattern='ghcr\.io/antonsheinin/rutv-frappe-crm@sha256:[0-9a-f]{64}'
-if [[ -n ${SSH_ORIGINAL_COMMAND+x} ]]; then
-    if [[ "$SSH_ORIGINAL_COMMAND" == 'bash /home/anton/rutv-crm/production.sh --preflight' ]]; then
-        set -- --preflight
-    elif [[ "$SSH_ORIGINAL_COMMAND" =~ ^bash\ /home/anton/rutv-crm/production\.sh\ ($image_pattern)$ ]]; then
-        set -- "${BASH_REMATCH[1]}"
-    else
-        fail 'This SSH key only permits RuTV CRM deployment or preflight.'
-    fi
-fi
 [[ $# == 1 ]] || fail 'Supply --preflight or one GHCR image reference pinned by digest.'
 candidate=$1
 [[ "$candidate" == --preflight || "$candidate" =~ ^$image_pattern$ ]] ||
@@ -40,7 +31,10 @@ pull_candidate() (
 )
 
 cd /home/anton/rutv-crm
-exec 9>.deploy.lock
+# GitHub's SSH launcher holds this lock while it installs the release files.
+if [[ ! /dev/fd/9 -ef .deploy.lock ]]; then
+    exec 9>>.deploy.lock
+fi
 flock -n 9 || fail 'Could not acquire the production deployment lock.'
 for required in docker-compose.yml .env release.env; do
     [[ -f "$required" && -r "$required" ]] || fail "Missing or unreadable $PWD/$required."

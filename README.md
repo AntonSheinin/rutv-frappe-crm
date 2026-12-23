@@ -12,7 +12,7 @@ This repository contains RuTV's Frappe CRM customizations, the Docker image buil
 | `rutv_crm_pipeline/resources/` and `automation/` | Site schema, ten native automation definitions, and the generator for the automation fixture. |
 | `tests/` and `tools/site/` | Local Node tests, upstream CRM frontend tests, and Bench checks and setup scripts. |
 | `Dockerfile` | Build the customized CRM image and seed the baked assets link in new sites volumes. |
-| `docker-compose.yml`, `.github/workflows/deploy.yml`, and `deploy/production.sh` | Fixed production Compose definition, manual GitHub Actions workflow, and server deploy script. |
+| `docker-compose.yml`, `.github/workflows/deploy.yml`, `deploy/production.sh`, and `deploy/github-deploy.sh` | Production Compose definition, GitHub Actions workflow, deployment script, and restricted SSH launcher. |
 
 The one-time Bitrix migration tools and exports stay in the original workspace. The legacy schema and lookup used by existing Leads, Deals, and other records are retained in the app.
 
@@ -35,11 +35,11 @@ Open **Actions → Deploy RuTV CRM → Run workflow** and run it on `main`. The 
 
 Before the first production run, rehearse deployment and recovery using a build of the release source and a protected production backup restored to an isolated site. Disable outbound integrations and use test vault keys and records. Check the CRM workflows, workers, shared-volume assets and PWA upgrade, and rehearse migration failure and restoration.
 
-In GitHub **Settings → Secrets and variables → Actions**, set `RUTV_DEPLOY_HOST` and add the `RUTV_DEPLOY_SSH_KEY` and `RUTV_DEPLOY_KNOWN_HOSTS` secrets for `anton` on `hetzner2`. Restrict the deployment key to `/home/anton/rutv-crm/production.sh` with OpenSSH's `restrict` and `command=` options. The build job publishes to GHCR with its GitHub token. The deployment job passes its read-only job token over SSH, and the server uses a temporary Docker configuration for the pull. A manual invocation can use the deployment account's existing Docker credentials.
+In GitHub **Settings → Secrets and variables → Actions**, set `RUTV_DEPLOY_HOST` and add the `RUTV_DEPLOY_SSH_KEY` and `RUTV_DEPLOY_KNOWN_HOSTS` secrets for `anton` on `hetzner2`. Restrict the deployment key to `/home/anton/rutv-crm/github-deploy.sh` with OpenSSH's `restrict` and `command=` options. The build job publishes to GHCR with its GitHub token. The deployment job passes its read-only job token over SSH, and the server uses a temporary Docker configuration for the pull. A manual invocation can use the deployment account's existing Docker credentials.
 
 ### One-time production cutover
 
-Wait for any deployment using the old workflow or script to finish before cutover. Install `docker-compose.yml` and `deploy/production.sh` as `/home/anton/rutv-crm/docker-compose.yml` and `/home/anton/rutv-crm/production.sh` before switching the workflow. Set the following values in the server's `.env` from the existing stack.
+Wait for any deployment using the old workflow or script to finish before cutover. Install `deploy/github-deploy.sh` once as `/home/anton/rutv-crm/github-deploy.sh`. GitHub Actions delivers `docker-compose.yml` and `production.sh` on every release. Set the following values in the server's `.env` from the existing stack and update them there when production settings change.
 
 - `RUTV_PROJECT`, `RUTV_SITE`, `RUTV_SITES_VOLUME`, `RUTV_DB_VOLUME`, `RUTV_REDIS_VOLUME`, and `RUTV_NETWORK`
 - `RUTV_VAULT_KEY_DIR` and `DB_PASSWORD_SECRETS_FILE` with the existing absolute mount paths
@@ -55,7 +55,7 @@ The live Nginx site for `crm.rutv.co.il` proxies to `127.0.0.1:8185`, including 
 
 ### Routine releases and recovery
 
-The workflow serializes production runs and the installed script holds `.deploy.lock` for the full deployment. Use this same lock for manual recovery and keep the lock file in place. The script pulls the published image digest, records recovery state, stops the CRM application services, and runs `bench migrate` with the new image. It then updates `release.env`, verifies the API and frontend asset, and starts the flow server, workers, and scheduler. MariaDB, Redis, and host Nginx stay in place. Public CRM access is interrupted while the frontend is stopped.
+The workflow sends `docker-compose.yml` and `deploy/production.sh` from the same commit it built. The launcher holds `.deploy.lock`, checks Bash syntax and renders Compose with the server's `.env` and `release.env`, then installs both files in `/home/anton/rutv-crm` and runs the uploaded script. Use the same lock for manual recovery. The script pulls the published image digest, stops the CRM application services, and runs `bench migrate`. It updates `release.env` automatically after migration and starts the CRM services. MariaDB, Redis, and host Nginx stay in place. Public CRM access is interrupted while the frontend is stopped.
 
 After an interruption, check `/home/anton/rutv-crm/recovery.env` for the last recorded phase, site, image references, and migration container. If the record exists, a new deployment stops before changing services. During `migration` or `activation`, inspect the recorded container with `docker container inspect` and `docker container logs` if it exists. Confirm that the deploy script and migration have stopped and determine which schema is active before taking action. Resolve the failed migration or use the server's recovery procedure to restore a verified backup with its matching image. Verify the recovered release, remove the stopped migration container if present, and clear the recovery record. The baseline Frappe patch adds missing managed site records. Use a new migration to change already installed fields, layouts, permissions, or active automation flows.
 

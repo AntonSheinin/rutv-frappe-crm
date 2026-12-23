@@ -21,6 +21,7 @@ jobs:
       - name: Check out main at the dispatched commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Run CRM smoke tests
@@ -51,9 +52,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
+      contents: read
       packages: read
     steps:
-      - name: Migrate and deploy production
+      - name: Check out the deployment files at the dispatched commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install deployment files and deploy production
         env:
           IMAGE: ${{ needs.build.outputs.image }}
           SSH_HOST: ${{ vars.RUTV_DEPLOY_HOST }}
@@ -72,8 +80,13 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           unset SSH_KEY SSH_KNOWN_HOSTS
           [[ "$IMAGE" =~ ^ghcr\.io/antonsheinin/rutv-frappe-crm@sha256:[0-9a-f]{64}$ ]]
-          printf '%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" |
+          {
+            printf '%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN"
+            base64 -w0 docker-compose.yml
+            printf '\n'
+            base64 deploy/production.sh
+          } |
             ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
               -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -- "anton@$SSH_HOST" \
-              bash /home/anton/rutv-crm/production.sh "$IMAGE"
+              "rutv-crm-deploy $IMAGE"
           printf 'Deployed %s from commit %s.\n' "$IMAGE" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

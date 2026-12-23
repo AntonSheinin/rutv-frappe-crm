@@ -11,6 +11,7 @@
 
 - A single manual run on `main` now builds RuTV CRM from the pinned upstream image, publishes it to GHCR, and deploys that exact digest after migrating the production site.
 - Fixed-directory deployments use repository SSH settings and a temporary read-only registry login. The cutover preserves the existing Nginx upstream.
+- Each deployment validates and installs the Compose file and deployment script from the same commit as the image. Production settings stay in the server's `.env`.
 - Set the production MariaDB container name to `rutv-crm-db-1` for the fixed-directory cutover.
 - Organized active app code, frontend assets, automation definitions, tests, and site tools separately from historical overlays.
 - Preserved the legacy runtime schema and Lead conversion lookup independently of the completed Bitrix migration.

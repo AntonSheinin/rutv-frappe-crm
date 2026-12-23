@@ -55,22 +55,22 @@ Record each folder's outcome and any exceptions. Before removing a tracked folde
 
 ### Fixed production deployment directory
 
-Use `/home/anton/rutv-crm` on `hetzner2` as the fixed production deployment directory. Its path and layout are part of the server setup. The GitHub workflow calls the installed deployment script by its fixed path with one argument, the published GHCR image reference pinned by digest. A missing directory or required file stops deployment before any services are stopped.
+Use `/home/anton/rutv-crm` on `hetzner2` as the fixed production deployment directory. The GitHub workflow calls its restricted SSH launcher with the published GHCR image digest and streams the Compose file and deployment script from the same commit. The launcher validates the files against the server settings before installing them and handing off to the deployment script.
 
-Provision `production.sh`, `docker-compose.yml`, `.env`, and `release.env` in the fixed directory before enabling the simplified workflow. Build the production Compose definition from these inputs used by the currently running stack.
+Provision the SSH launcher, `.env`, and the initial `release.env` in the fixed directory at cutover. Keep environment settings in the server's `.env`. GitHub Actions installs `production.sh` and `docker-compose.yml` on every release, and the deployment script maintains `release.env`. Build the production Compose definition from these inputs used by the currently running stack.
 
 - `upstream/compose.yaml` and the `compose.mariadb.yaml`, `compose.mariadb-secrets.yaml`, `compose.redis.yaml`, and `compose.noproxy.yaml` files in `upstream/overrides/`.
 - `pilot.yaml`, `images.lock.yaml`, and the override selected by `pipeline-release/active-image.yaml` at cutover.
 
 Keep Compose project `frappe-crm` and preserve MariaDB, both Redis services, and `configurator` in the fixed definition. As a one-time cutover check, compare the rendered definition with the live project and verify service settings, dependency wiring, ports, the sites and database volumes, the network, the vault mount, and secret file paths. Keep credentials outside version control. Seed `release.env` with the image reference verified against the running backend's image ID, and keep that image available as the first rollback target. Use `release.env` as the sole source of the active CRM image. Existing Docker data stays at its current locations.
 
-Routine deployment reads the installed Compose file directly and writes release and recovery state at predefined paths. The full Compose comparison belongs to cutover. Directory provisioning, layout changes, and updates to the installed Compose file or script belong to separate server maintenance.
+Routine deployment renders the uploaded Compose file before replacing the installed one and writes release and recovery state at predefined paths. The full comparison with the live stack belongs to cutover. Directory provisioning and changes to the SSH launcher belong to server maintenance.
 
 At cutover, rename the existing MariaDB container from `frappe-crm-db-1` to `rutv-crm-db-1` using `docker container rename`. Verify the same container ID, health, data volume, and access through the `db` network alias before the first release. Keep the Compose service and project labels so both the deployed application and server backup procedures can still locate the database.
 
 ### Routine production deployment sequence
 
-Run one production deployment at a time. Use a GitHub Actions concurrency group that lets an active run finish. The installed script takes an exclusive `flock` on `.deploy.lock` before preflight and holds it through cleanup. Keep the file in place and use the same lock for manual recovery.
+Run one production deployment at a time. Use a GitHub Actions concurrency group that lets an active run finish. The SSH launcher takes an exclusive `flock` on `.deploy.lock` before validating and installing files, and hands the lock to the deployment script through cleanup. Use the same lock for manual recovery.
 
 Accept a short CRM outage during deployment. Host Nginx proxies the CRM and Zadarma webhook to `127.0.0.1:8185`. Preserve that binding when changing the deployment directory. If the binding changes in a future cutover, update both Nginx upstreams, run `nginx -t`, reload Nginx, and verify the public routes. Requests may receive a proxy error while the CRM frontend is stopped.
 
