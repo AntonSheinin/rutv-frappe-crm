@@ -1,64 +1,171 @@
-name: ${RUTV_PROJECT:?Set the approved Compose project name}
+name: ${RUTV_PROJECT:?Set the production Compose project}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-file: "3"
+    max-size: 10m
 
 x-crm: &crm
-  image: ${RUTV_CRM_IMAGE:?Set the reviewed CRM image reference}
+  image: ${RUTV_CRM_IMAGE:?Set the active image in release.env}
+  platform: linux/amd64
+  pull_policy: missing
   restart: unless-stopped
+  logging: *logging
   volumes:
-    - &sites_mount sites:/home/frappe/frappe-bench/sites
+    - sites:/home/frappe/frappe-bench/sites
+
+x-configured: &configured
+  configurator:
+    condition: service_completed_successfully
 
 services:
   backend:
     <<: *crm
+    mem_limit: 768m
+    depends_on: *configured
+    environment:
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:?Set the trusted frontend address}
+      GUNICORN_THREADS: "4"
+      GUNICORN_TIMEOUT: "120"
+      GUNICORN_WORKERS: "2"
     volumes:
-      - *sites_mount
+      - sites:/home/frappe/frappe-bench/sites
       - type: bind
         source: ${RUTV_VAULT_KEY_DIR:?Set the existing vault key directory}
         target: /run/rutv-card-vault
         read_only: true
-        bind:
-          create_host_path: false
 
   frontend:
     <<: *crm
+    mem_limit: 128m
     command: [nginx-entrypoint.sh]
+    depends_on: [backend, websocket]
+    stop_signal: SIGQUIT
+    stop_grace_period: 10s
+    networks:
+      default:
+        ipv4_address: ${FORWARDED_ALLOW_IPS:?Set the trusted frontend address}
+    ports:
+      - "${HTTP_PUBLISH_PORT:?Set the existing loopback HTTP binding}:8080"
     environment:
       BACKEND: backend:8000
+      CLIENT_MAX_BODY_SIZE: 50m
+      FRAPPE_SITE_NAME_HEADER: ${RUTV_SITE:?Set the existing site}
+      NGINX_LISTEN_PORT: "8080"
+      NGINX_WORKER_SHUTDOWN_TIMEOUT: 8s
+      PROXY_READ_TIMEOUT: "120"
       SOCKETIO: websocket:9000
-      FRAPPE_SITE_NAME_HEADER: ${RUTV_SITE:?Set the existing Frappe site}
-    ports:
-      - "127.0.0.1:${RUTV_HTTP_PORT:-8185}:8080"
-    depends_on:
-      - backend
-      - websocket
+      TRUST_UPSTREAM_FORWARDED_PROTO: "on"
+      UPSTREAM_REAL_IP_ADDRESS: ${UPSTREAM_REAL_IP_ADDRESS:?Set the trusted proxy address}
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "off"
 
   websocket:
     <<: *crm
+    mem_limit: 192m
+    depends_on: *configured
     command: [node, /home/frappe/frappe-bench/apps/frappe/socketio.js]
 
   queue-short:
     <<: *crm
-    command: [bench, worker, --queue, "short,default"]
+    mem_limit: 384m
+    depends_on: *configured
+    command: bench worker --queue short,default
 
   queue-long:
     <<: *crm
-    command: [bench, worker, --queue, "long,default,short"]
+    mem_limit: 384m
+    depends_on: *configured
+    command: bench worker --queue long,default,short
 
   scheduler:
     <<: *crm
-    command: [bench, schedule]
+    mem_limit: 192m
+    depends_on: *configured
+    command: bench schedule
 
-  migrate:
+  configurator:
     <<: *crm
-    profiles: [maintenance]
-    restart: "no"
-    command: [bench, --site, "${RUTV_SITE:?Set the existing Frappe site}", migrate]
+    mem_limit: 256m
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    entrypoint: [bash, -c]
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host $$DB_HOST;
+        bench set-config -gp db_port $$DB_PORT;
+        bench set-config -g redis_cache "redis://$$REDIS_CACHE";
+        bench set-config -g redis_queue "redis://$$REDIS_QUEUE";
+        bench set-config -g redis_socketio "redis://$$REDIS_QUEUE";
+        bench set-config -gp socketio_port $$SOCKETIO_PORT;
+        bench set-config -g chromium_path /usr/lib/chromium/chromium-headless-shell;
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_CACHE: redis-cache:6379
+      REDIS_QUEUE: redis-queue:6379
+      SOCKETIO_PORT: "9000"
+
+  db:
+    container_name: rutv-crm-db-1
+    image: docker.io/library/mariadb:11.8@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      start_period: 5s
+      retries: 5
+    volumes:
+      - db-data:/var/lib/mysql
+    secrets:
+      - db_password
+
+  redis-cache: &redis
+    image: docker.io/library/redis:8.6-alpine@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+  redis-queue:
+    <<: *redis
+    volumes:
+      - redis-queue-data:/data
 
 volumes:
   sites:
     external: true
     name: ${RUTV_SITES_VOLUME:?Set the existing sites volume}
+  db-data:
+    external: true
+    name: ${RUTV_DB_VOLUME:?Set the existing database volume}
+  redis-queue-data:
+    external: true
+    name: ${RUTV_REDIS_VOLUME:?Set the existing Redis queue volume}
 
 networks:
   default:
     external: true
-    name: ${RUTV_NETWORK:?Set the existing CRM database and Redis network}
+    name: ${RUTV_NETWORK:?Set the existing production network}
+
+secrets:
+  db_password:
+    file: ${DB_PASSWORD_SECRETS_FILE:?Set the existing database secret file path}

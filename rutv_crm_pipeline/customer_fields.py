@@ -270,10 +270,6 @@ PAYMENT_COMMENT_FIELDS = {
 }
 
 
-def configure_payment_comments():
-    create_custom_fields({"CRM Deal": list(PAYMENT_COMMENT_FIELDS.values())}, update=True)
-
-
 def imported_credit_card_total(doc):
     _, rate, count, total = CREDIT_CARD_METHOD
     return flt(flt(doc.get(rate)) * cint(doc.get(count)), doc.precision(total))

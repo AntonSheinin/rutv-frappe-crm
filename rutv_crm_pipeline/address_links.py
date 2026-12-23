@@ -1,22 +1,11 @@
 import frappe
 from crm.api.doc import get_data
 from crm.fcrm.doctype.crm_deal.api import get_deal_contacts as crm_deal_contacts
-from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 ADDRESS_PARTS = ("address_line1", "address_line2", "city")
 ADDRESS_FIELDS = ["name", *ADDRESS_PARTS]
 ADDITIONAL_ADDRESS_LINK = "custom_additional_address_link"
 IDENTITY_DOCUMENT_FIELD = "custom_identity_document_number"
-
-
-def configure_contact_additional_address():
-    create_custom_fields({"Contact": [{
-        "fieldname": ADDITIONAL_ADDRESS_LINK,
-        "label": "Additional Address",
-        "fieldtype": "Link",
-        "options": "Address",
-        "insert_after": "address",
-    }]}, update=True)
 
 
 def address_option(row):

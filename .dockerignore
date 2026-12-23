@@ -8,7 +8,6 @@
 !frontend/**
 !deploy/
 !deploy/build_overlay.py
-!deploy/entrypoint.sh
 !deploy/frontend-files.json
 !deploy/patches/
 !deploy/patches/production.patch

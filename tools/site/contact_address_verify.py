@@ -55,7 +55,7 @@ def verify_address_updates():
 
 
 site, action = sys.argv[1:]
-assert action in {"apply", "verify", "stage-test"}
+assert action in {"verify", "stage-test"}
 if action == "stage-test":
     assert site == "contact-address-staging.local"
 
@@ -64,15 +64,9 @@ frappe.init(site=site)
 frappe.connect()
 frappe.set_user("Administrator")
 try:
-    if action == "apply":
-        from rutv_crm_pipeline.address_links import configure_contact_additional_address
-
-        configure_contact_additional_address()
     verify_layout()
     if action == "stage-test":
         verify_address_updates()
-    if action == "apply":
-        frappe.db.commit()
     print(f"Contact address {action} passed on {site}.")
 finally:
     frappe.db.rollback()

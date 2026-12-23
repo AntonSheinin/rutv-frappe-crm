@@ -5,6 +5,9 @@ USER frappe
 WORKDIR /home/frappe/frappe-bench
 
 RUN --mount=type=bind,target=/mnt/rutv-source \
-    env/bin/python /mnt/rutv-source/deploy/build_overlay.py /mnt/rutv-source
+    env/bin/python /mnt/rutv-source/deploy/build_overlay.py /mnt/rutv-source \
+    && ln -sT "$PWD/assets" sites/assets
 
-COPY --chmod=0755 deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Keep the upstream file permissions without changing the shared sites volume at startup.
+ENTRYPOINT ["/bin/bash", "-c", "umask 0002; exec \"$@\"", "--"]
+CMD ["start.sh"]

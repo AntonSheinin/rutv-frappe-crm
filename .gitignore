@@ -2,6 +2,11 @@
 .env
 .env.*
 !.env.example
+/release.env
+/recovery.env
+/.release.*
+/.recovery.*
+/.deploy.lock
 site_config.json
 common_site_config.json
 /sites/

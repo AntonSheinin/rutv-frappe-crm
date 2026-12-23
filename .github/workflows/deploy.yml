@@ -1,6 +1,16 @@
 name: Deploy RuTV CRM
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      preflight_only:
+        description: Build and verify the production connection without deploying
+        type: boolean
+        default: false
+
+concurrency:
+  group: rutv-crm-production
+  cancel-in-progress: false
 
 permissions: {}
 
@@ -28,17 +38,23 @@ jobs:
         id: image
         env:
           GHCR_TOKEN: ${{ github.token }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         run: |
           set -euo pipefail
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           tag="sha-${GITHUB_SHA}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           metadata="$RUNNER_TEMP/build-metadata.json"
-          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          output=(--load)
+          if [[ "$PREFLIGHT_ONLY" != true ]]; then
+            printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+            output=(--push)
+          fi
           unset GHCR_TOKEN
-          docker buildx build --platform linux/amd64 --push \
+          docker buildx build --platform linux/amd64 "${output[@]}" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$image:$tag" --metadata-file "$metadata" .
+          [[ "$PREFLIGHT_ONLY" == true ]] && exit 0
           digest=$(jq -er '."containerimage.digest"' "$metadata")
           printf 'image=%s@%s\n' "$image" "$digest" >> "$GITHUB_OUTPUT"
 
@@ -47,14 +63,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: read
       packages: read
     steps:
-      - name: Check out the deployment script at the dispatched commit
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-
       - name: Migrate and deploy production
         env:
           IMAGE: ${{ needs.build.outputs.image }}
@@ -62,6 +72,7 @@ jobs:
           SSH_KEY: ${{ secrets.RUTV_DEPLOY_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.RUTV_DEPLOY_KNOWN_HOSTS }}
           GHCR_TOKEN: ${{ github.token }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         run: |
           set -euo pipefail
           : "${SSH_HOST:?Set the RUTV_DEPLOY_HOST repository variable}"
@@ -73,10 +84,14 @@ jobs:
           printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           unset SSH_KEY SSH_KNOWN_HOSTS
-          printf -v remote_command 'bash -c %q -- %q %q %q %q %q' \
-            "$(<deploy/production.sh)" "$IMAGE" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_ACTOR"
-          printf '%s\n' "$GHCR_TOKEN" |
-            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
-              -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -- "anton@$SSH_HOST" \
-              "$remote_command"
+          connection=(ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -- "anton@$SSH_HOST")
+          if [[ "$PREFLIGHT_ONLY" == true ]]; then
+            "${connection[@]}" bash /home/anton/rutv-crm/production.sh --preflight </dev/null
+            printf 'Built commit %s and verified production preflight.\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$IMAGE" =~ ^ghcr\.io/antonsheinin/rutv-frappe-crm@sha256:[0-9a-f]{64}$ ]]
+          printf '%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" |
+            "${connection[@]}" bash /home/anton/rutv-crm/production.sh "$IMAGE"
           printf 'Deployed %s from commit %s.\n' "$IMAGE" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
